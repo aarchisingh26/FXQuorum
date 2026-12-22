@@ -1,0 +1,73 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(fxquorum VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(FXQ_BUILD_TESTS "Build unit and integration tests" ON)
+option(FXQ_BUILD_BENCH "Build Google Benchmark targets" OFF)
+option(FXQ_WERROR "Treat project warnings as errors" OFF)
+set(FXQ_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. address,undefined or thread")
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+    message(FATAL_ERROR
+        "AppleClang's libc++ lacks std::jthread. Configure with Homebrew LLVM: "
+        "CXX=$(brew --prefix llvm)/bin/clang++ cmake --preset debug")
+endif()
+
+find_package(Threads REQUIRED)
+find_package(nlohmann_json 3.11 CONFIG REQUIRED)
+find_package(Boost 1.83 CONFIG REQUIRED)
+
+add_library(fxq_warnings INTERFACE)
+target_compile_options(fxq_warnings INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor)
+if(FXQ_WERROR)
+    target_compile_options(fxq_warnings INTERFACE -Werror)
+endif()
+
+if(FXQ_SANITIZE)
+    add_compile_options(-fsanitize=${FXQ_SANITIZE} -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    add_link_options(-fsanitize=${FXQ_SANITIZE})
+endif()
+
+add_library(fxq_core
+    src/config/config.cpp
+    src/clock/clock.cpp
+    src/clock/time_format.cpp
+    src/pricing/decimal.cpp
+    src/domain/reason.cpp
+    src/domain/events.cpp
+    src/feed/decoder.cpp
+    src/validation/validator.cpp
+    src/provider/tracker.cpp
+    src/quorum/policy.cpp
+)
+target_include_directories(fxq_core PUBLIC ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(fxq_core
+    PUBLIC nlohmann_json::nlohmann_json Boost::headers Threads::Threads
+    PRIVATE fxq_warnings)
+
+add_executable(fxquorum apps/fxquorum/main.cpp)
+target_link_libraries(fxquorum PRIVATE fxq_core fxq_warnings)
+
+if(FXQ_BUILD_TESTS)
+    enable_testing()
+    find_package(GTest CONFIG REQUIRED)
+    include(GoogleTest)
+    add_executable(fxq_tests
+        tests/unit/config_test.cpp
+        tests/unit/clock_test.cpp
+        tests/unit/decimal_test.cpp
+        tests/unit/decoder_test.cpp
+        tests/unit/reason_test.cpp
+        tests/unit/validator_test.cpp
+        tests/unit/tracker_test.cpp
+        tests/unit/quorum_test.cpp
+    )
+    target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    target_link_libraries(fxq_tests PRIVATE fxq_core fxq_warnings GTest::gtest_main)
+    gtest_discover_tests(fxq_tests DISCOVERY_MODE PRE_TEST)
+endif()

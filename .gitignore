@@ -1,0 +1,13 @@
+/private/
+/build/
+/.venv/
+/results/*
+!/results/README.md
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+compile_commands.json
+.cache/
+.idea/
+.vscode/

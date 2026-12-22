@@ -1,0 +1,37 @@
+{
+  "engine": {
+    "queue_capacity": 4096,
+    "expiry_tick_ms": 25,
+    "sources": ["feed-a", "feed-b", "feed-c"],
+    "min_quorum": 2,
+    "recovery_consecutive_quotes": 3,
+    "max_queue_age_ms": 100,
+    "max_future_skew_ms": 50,
+    "max_source_age_ms": 300,
+    "max_ingress_age_ms": 250,
+    "max_rate_age_ms": 60000,
+    "max_sse_subscribers": 32,
+    "max_frame_bytes": 16384
+  },
+  "pairs": [
+    {"symbol": "EUR/USD", "scale": 100000, "pip_ticks": 10, "max_spread_bps": 5, "agreement_bps": 3},
+    {"symbol": "USD/CAD", "scale": 100000, "pip_ticks": 10, "max_spread_bps": 5, "agreement_bps": 3},
+    {"symbol": "USD/JPY", "scale": 1000, "pip_ticks": 10, "max_spread_bps": 5, "agreement_bps": 3}
+  ],
+  "pricing": {
+    "tenors_days": [7, 30, 90, 365],
+    "rate_min": "-0.50",
+    "rate_max": "1.00"
+  },
+  "http": {
+    "listen_address": "127.0.0.1:8080",
+    "read_header_timeout_ms": 5000,
+    "idle_timeout_ms": 30000
+  },
+  "simulation": {
+    "seed": 42,
+    "quote_interval_ms": 50,
+    "rate_refresh_ms": 20000,
+    "duration_ms": 60000
+  }
+}

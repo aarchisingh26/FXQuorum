@@ -1,0 +1,80 @@
+SHELL := /bin/bash
+UNAME := $(shell uname -s)
+
+ifeq ($(UNAME),Darwin)
+LLVM_PREFIX ?= $(shell brew --prefix llvm 2>/dev/null)
+ifeq ($(origin CXX),default)
+CXX := $(LLVM_PREFIX)/bin/clang++
+endif
+export CXX
+CLANG_FORMAT ?= $(LLVM_PREFIX)/bin/clang-format
+CLANG_TIDY ?= $(LLVM_PREFIX)/bin/clang-tidy
+else
+CLANG_FORMAT ?= clang-format
+CLANG_TIDY ?= clang-tidy
+endif
+
+PYTHON ?= python3
+VENV ?= .venv
+SCENARIO ?= healthy
+SEED ?= 42
+CONFIG ?= configs/default.json
+JOBS ?= $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+
+SOURCES := $(shell find apps include src tests benchmarks -name '*.cpp' -o -name '*.hpp' 2>/dev/null)
+TIDY_SOURCES := $(shell find apps src -name '*.cpp' 2>/dev/null)
+
+.PHONY: help configure build release test fmt fmt-check lint sanitize race run demo integration \
+        replay experiment bench profile verify-python acceptance clean
+
+help:
+	@echo "targets:"
+	@echo "  build          debug build"
+	@echo "  release        optimized build with benchmarks"
+	@echo "  test           unit tests (debug)"
+	@echo "  fmt            format sources in place"
+	@echo "  fmt-check      fail if sources are not formatted"
+	@echo "  lint           clang-tidy over owned sources"
+	@echo "  sanitize       build and test with ASan + UBSan"
+	@echo "  race           build and test with TSan"
+	@echo "  clean          remove build directories"
+
+build/debug/build.ninja:
+	cmake --preset debug
+
+configure: build/debug/build.ninja
+
+build: configure
+	cmake --build --preset debug -j $(JOBS)
+
+release:
+	cmake --preset release
+	cmake --build --preset release -j $(JOBS)
+
+test: build
+	ctest --preset debug -j $(JOBS)
+
+fmt:
+	$(CLANG_FORMAT) -i $(SOURCES)
+
+fmt-check:
+	$(CLANG_FORMAT) --dry-run --Werror $(SOURCES)
+
+lint: build
+	$(CLANG_TIDY) -p build/debug --quiet $(TIDY_SOURCES)
+
+sanitize:
+	cmake --preset asan-ubsan
+	cmake --build --preset asan-ubsan -j $(JOBS)
+	ctest --preset asan-ubsan -j $(JOBS)
+
+race:
+	cmake --preset tsan
+	cmake --build --preset tsan -j $(JOBS)
+	ctest --preset tsan -j $(JOBS)
+
+run: build
+	./build/debug/fxquorum --config $(CONFIG)
+
+clean:
+	rm -rf build

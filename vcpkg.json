@@ -1,0 +1,17 @@
+{
+  "name": "fxquorum",
+  "version-string": "0.1.0",
+  "builtin-baseline": "a1a481ffa1643ace9c52b416a862a10537467ea1",
+  "dependencies": [
+    "boost-asio",
+    "boost-beast",
+    "boost-multiprecision",
+    "nlohmann-json",
+    "gtest",
+    "benchmark",
+    {
+      "name": "prometheus-cpp",
+      "default-features": false
+    }
+  ]
+}
