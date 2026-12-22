@@ -31,6 +31,9 @@ endif()
 if(FXQ_SANITIZE)
     add_compile_options(-fsanitize=${FXQ_SANITIZE} -fno-omit-frame-pointer -fno-sanitize-recover=all)
     add_link_options(-fsanitize=${FXQ_SANITIZE})
+    if(APPLE AND FXQ_SANITIZE MATCHES "undefined")
+        add_compile_options(-fno-sanitize=function)
+    endif()
 endif()
 
 add_library(fxq_core
@@ -44,6 +47,9 @@ add_library(fxq_core
     src/validation/validator.cpp
     src/provider/tracker.cpp
     src/quorum/policy.cpp
+    src/engine/engine.cpp
+    src/engine/runner.cpp
+    src/feed/live_feed.cpp
 )
 target_include_directories(fxq_core PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(fxq_core
@@ -66,6 +72,8 @@ if(FXQ_BUILD_TESTS)
         tests/unit/validator_test.cpp
         tests/unit/tracker_test.cpp
         tests/unit/quorum_test.cpp
+        tests/unit/engine_test.cpp
+        tests/unit/runner_test.cpp
     )
     target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     target_link_libraries(fxq_tests PRIVATE fxq_core fxq_warnings GTest::gtest_main)
