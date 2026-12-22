@@ -95,6 +95,9 @@ target_link_libraries(fxq_simulator PRIVATE fxq_simulation fxq_warnings)
 add_executable(fxq_experiment apps/experiment/main.cpp)
 target_link_libraries(fxq_experiment PRIVATE fxq_research fxq_warnings)
 
+add_executable(fxq_webexport apps/webexport/main.cpp)
+target_link_libraries(fxq_webexport PRIVATE fxq_research fxq_warnings)
+
 add_executable(fxq_loadtest apps/loadtest/main.cpp)
 target_link_libraries(fxq_loadtest PRIVATE fxq_telemetry fxq_warnings)
 

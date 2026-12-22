@@ -24,6 +24,10 @@ struct SampleRow {
     std::array<Reason, kSourceCount> source_reason{};
     bool forward_available = false;
     Reason forward_reason = Reason::None;
+    std::int64_t forward_mid = 0;
+    std::int64_t forward_points_milli_pips = 0;
+    std::array<std::int64_t, kSourceCount> feed_twice_mid{};
+    std::array<std::int64_t, kSourceCount> feed_source_ns{};
 };
 
 struct QuoteOutcome {

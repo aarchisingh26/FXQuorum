@@ -24,7 +24,7 @@ JOBS ?= $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
 SOURCES := $(shell find apps include src tests benchmarks -name '*.cpp' -o -name '*.hpp' 2>/dev/null)
 TIDY_SOURCES := $(shell find apps src -name '*.cpp' 2>/dev/null)
 
-.PHONY: golden help configure build release test fmt fmt-check lint sanitize race run demo integration \
+.PHONY: web web-serve golden help configure build release test fmt fmt-check lint sanitize race run demo integration \
         replay monitoring-check experiment agreement bench profile verify-python acceptance clean
 
 help:
@@ -145,3 +145,13 @@ acceptance:
 
 clean:
 	rm -rf build
+
+WEB_SCENARIOS ?= healthy,frozen-feed@1,outlier-feed@2,dual-failure@1,ambiguous-quorum,correlated-fault,rate-expiry,vol-regime,jitter-feed
+
+web: release
+	rm -rf site/data
+	./build/release/fxq_webexport --scenarios $(WEB_SCENARIOS) --out site/data
+
+web-serve: web
+	$(PYTHON) -m http.server 8000 --bind 127.0.0.1 --directory site
+

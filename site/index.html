@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FXQuorum replay</title>
+<meta name="description" content="Replay of recorded FXQuorum engine output: how a quorum of three simulated FX feeds publishes, degrades and withdraws prices under injected faults.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>FXQuorum</h1>
+    <p class="sub">Three simulated FX feeds, one engine deciding which price is safe to publish.</p>
+  </div>
+  <p class="notice">Replay of recorded engine output from the deterministic simulator. Not live and not real market data.</p>
+</header>
+
+<section class="controls" aria-label="Playback">
+  <label>Scenario <select id="scenario"></select></label>
+  <label>Pair <select id="pair"></select></label>
+  <button id="play" type="button" aria-label="Play">Play</button>
+  <label>Speed
+    <select id="speed">
+      <option value="0.25">0.25×</option>
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+      <option value="5">5×</option>
+    </select>
+  </label>
+  <div class="scrub">
+    <div id="bands" class="bands" aria-hidden="true"></div>
+    <input id="time" type="range" min="0" max="0" value="0" step="1" aria-label="Replay time">
+  </div>
+  <output id="clock" class="clock">0.00 s</output>
+</section>
+
+<p id="description" class="description"></p>
+<div id="active-faults" class="active-faults" aria-live="polite"></div>
+
+<section class="policies" id="policies" aria-label="Published price by policy"></section>
+
+<section class="grid">
+  <div class="panel chart-panel">
+    <div class="panel-head">
+      <h2>Price, last 4 seconds</h2>
+      <ul class="legend" id="legend"></ul>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart" role="img" aria-label="Feed mids, true price and the strict quorum's published mid over the last four seconds"></canvas>
+      <div id="tip" class="tip" hidden></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Feeds as the strict quorum sees them</h2>
+    <table class="feeds">
+      <thead><tr><th>Feed</th><th>Mid</th><th>vs true</th><th>Age</th><th>Quorum</th></tr></thead>
+      <tbody id="feeds"></tbody>
+    </table>
+    <h2 class="gap">Running score</h2>
+    <table class="score">
+      <thead><tr><th>Policy</th><th>Published</th><th>Bad prices</th></tr></thead>
+      <tbody id="score"></tbody>
+    </table>
+    <p class="fine" id="score-note"></p>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="panel">
+    <h2>Strict quorum status changes</h2>
+    <ol class="log" id="log"></ol>
+  </div>
+  <div class="panel about">
+    <h2>What you are looking at</h2>
+    <p>Each feed streams quotes for the same currency pairs. The engine checks freshness, sequence numbers and sanity, then looks for feeds that agree within a threshold.</p>
+    <ul>
+      <li><b>HEALTHY:</b> all three feeds agree; the median is published.</li>
+      <li><b>DEGRADED:</b> only two agree; their mean is published.</li>
+      <li><b>UNAVAILABLE:</b> no two feeds agree, or too few are fresh, so nothing is published.</li>
+    </ul>
+    <p>The same recorded feeds are replayed through four policies. Strict quorum withdraws rather than guess. Priority failover and the naive single feed always publish something, even when it is wrong. The adaptive variant widens the agreement threshold with volatility.</p>
+    <p>A price counts as <b>bad</b> if it is more than <span id="bps">5</span> bps from the simulator's true price, expired or crossed. The true price is only known because this is a simulation.</p>
+    <p class="fine" id="provenance"></p>
+  </div>
+</section>
+
+<footer class="foot">
+  <p>Built from the FXQuorum C++20 engine. Every number on this page was produced by <code>fxq_webexport</code> replaying a seeded trace; nothing is generated in the browser.</p>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

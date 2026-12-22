@@ -38,6 +38,9 @@ ReplayResult replay_trace(const Config& config, const Trace& trace, SpotPolicy p
     Engine engine(config, policy, trace.manifest.trace_id, store, &recorder);
     const Timestamp origin = trace.manifest.time_origin;
     const int tenor = sampled_tenor(config);
+    std::vector<std::array<std::int64_t, kSourceCount>> feed_mid(config.pairs.size());
+    std::vector<std::array<std::int64_t, kSourceCount>> feed_ts(
+        config.pairs.size(), std::array<std::int64_t, kSourceCount>{-1, -1, -1});
 
     for (const auto& r : trace.records) {
         Timestamp now = origin + Nanos{r.processing_ns};
@@ -55,6 +58,8 @@ ReplayResult replay_trace(const Config& config, const Trace& trace, SpotPolicy p
         case RecordKind::Quote: {
             auto decoded = decode_quote(r.frame, r.source, ingress, config);
             if (auto* q = std::get_if<QuoteReceived>(&decoded)) {
+                feed_mid[q->quote.pair][q->quote.source] = q->quote.twice_mid();
+                feed_ts[q->quote.pair][q->quote.source] = (q->quote.source_time - origin).count();
                 engine.apply(*q, now);
             } else if (auto* rej = std::get_if<QuoteRejected>(&decoded)) {
                 engine.apply(*rej, now);
@@ -101,7 +106,13 @@ ReplayResult replay_trace(const Config& config, const Trace& trace, SpotPolicy p
                     bool f_expired = f->available() && now >= f->valid_until;
                     row.forward_available = f->available() && !f_expired;
                     row.forward_reason = f_expired ? Reason::SnapshotExpired : f->reason;
+                    if (row.forward_available && f->price) {
+                        row.forward_mid = f->price->mid;
+                        row.forward_points_milli_pips = f->price->points_milli_pips;
+                    }
                 }
+                row.feed_twice_mid = feed_mid[p];
+                row.feed_source_ns = feed_ts[p];
                 result.samples.push_back(row);
             }
             break;

@@ -134,6 +134,16 @@ What the runs show:
 
 These are results on a toy GBM generator with chosen fault sizes. They show how the policies behave on these faults and say nothing about real market rates.
 
+## Replay page
+
+`site/` is a static page that plays back recorded engine output. You see the four policies side by side, each feed's price and why it was included or excluded, quote expiry, the 90-day forward and a running score against the true price. `fxq_webexport` produces its data by replaying seeded traces through the same engine; the browser only plays the result back. It is not live and not real market data.
+
+```sh
+make web-serve    # regenerate site/data and serve on 127.0.0.1:8000
+```
+
+It is plain HTML, CSS and JavaScript with no build step, so any static host works. On Vercel, import the repo and set the root directory to `site`.
+
 ## Extension: volatility-aware agreement threshold
 
 An optional mode (`--agreement adaptive`, or `"agreement": {"mode": "adaptive"}` in the config) replaces the fixed 3 bps agreement threshold with one that follows observed volatility:

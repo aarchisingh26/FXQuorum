@@ -1,0 +1,86 @@
+{
+  "seed": 42,
+  "scenarios": [
+    {
+      "scenario": "healthy",
+      "rotation": 0,
+      "description": "S0: three healthy feeds for ten seconds",
+      "duration_ms": 10000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "frozen-feed",
+      "rotation": 1,
+      "description": null,
+      "duration_ms": 10000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "outlier-feed",
+      "rotation": 2,
+      "description": null,
+      "duration_ms": 10000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "dual-failure",
+      "rotation": 1,
+      "description": null,
+      "duration_ms": 10000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "ambiguous-quorum",
+      "rotation": 0,
+      "description": "S4: A agrees with B and B with C, but A and C are 4 bps apart",
+      "duration_ms": 10000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "correlated-fault",
+      "rotation": 0,
+      "description": "S6: feed-a and feed-b share a +30 bps error while feed-c stays honest",
+      "duration_ms": 10000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "rate-expiry",
+      "rotation": 0,
+      "description": "S7: rate refresh stops after 20s; forwards withdraw at 80s while spot stays up; refresh resumes at 85s",
+      "duration_ms": 90000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "vol-regime",
+      "rotation": 0,
+      "description": "S12: calm market with a busy period (10x volatility, 8-14 s) and a news shock (40x, 18-22 s); feed-c drops out twice and feed-b carries an 8 bps error in calm, busy, shock and full-quorum windows",
+      "duration_ms": 30000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    },
+    {
+      "scenario": "jitter-feed",
+      "rotation": 0,
+      "description": "S14: in a calm market feed-b alternates between +6 and -6 bps on every quote (4-16 s), inflating its own volatility; feed-c is down from 8 to 12 s",
+      "duration_ms": 20000,
+      "pairs": [
+        "EUR/USD"
+      ]
+    }
+  ]
+}
