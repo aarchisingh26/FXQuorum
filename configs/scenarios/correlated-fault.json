@@ -1,0 +1,8 @@
+{
+  "name": "correlated-fault",
+  "description": "S6: feed-a and feed-b share a +30 bps error while feed-c stays honest",
+  "duration_ms": 10000,
+  "faults": [
+    {"kind": "price_offset", "label": "correlated", "offsets_bps": {"feed-a": 30, "feed-b": 30}, "start_ms": 3000, "end_ms": 6000}
+  ]
+}

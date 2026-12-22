@@ -1,0 +1,5 @@
+{
+  "name": "healthy",
+  "description": "S0: three healthy feeds for ten seconds",
+  "duration_ms": 10000
+}

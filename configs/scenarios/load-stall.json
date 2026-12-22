@@ -1,0 +1,8 @@
+{
+  "name": "load-stall",
+  "description": "S9: the engine stalls between 3s and 4s; queued input arrives late and must not refresh prices",
+  "duration_ms": 10000,
+  "faults": [
+    {"kind": "stall", "start_ms": 3000, "end_ms": 4000}
+  ]
+}

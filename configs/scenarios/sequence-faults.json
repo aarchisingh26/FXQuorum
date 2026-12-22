@@ -1,0 +1,15 @@
+{
+  "name": "sequence-faults",
+  "description": "S5: duplicate, gap, out-of-order, stale, future and crossed quotes on feed-a, then clean recovery",
+  "duration_ms": 10000,
+  "faults": [
+    {"kind": "duplicate", "source": "feed-a", "start_ms": 2000},
+    {"kind": "sequence_gap", "source": "feed-a", "start_ms": 3000},
+    {"kind": "out_of_order", "source": "feed-a", "start_ms": 4000},
+    {"kind": "stale_timestamp", "source": "feed-a", "start_ms": 5000, "end_ms": 5010, "shift_ms": 400},
+    {"kind": "future_timestamp", "source": "feed-a", "start_ms": 6000, "end_ms": 6010, "shift_ms": 200},
+    {"kind": "invalid_price", "source": "feed-a", "start_ms": 7000, "variant": "crossed"},
+    {"kind": "invalid_price", "source": "feed-a", "start_ms": 7500, "variant": "precision"},
+    {"kind": "wide_spread", "source": "feed-a", "start_ms": 8000, "end_ms": 8010, "spread_ticks": 200}
+  ]
+}

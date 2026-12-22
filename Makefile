@@ -37,6 +37,8 @@ help:
 	@echo "  lint           clang-tidy over owned sources"
 	@echo "  run            start the service with live simulated feeds"
 	@echo "  demo           start the service and query it with curl"
+	@echo "  integration    server, scenario and trace tests"
+	@echo "  replay         SCENARIO=frozen-feed SEED=42: generate a trace and replay it"
 	@echo "  sanitize       build and test with ASan + UBSan"
 	@echo "  race           build and test with TSan"
 	@echo "  verify-python  oracle unit tests and golden fixture check"
@@ -82,6 +84,15 @@ run: build
 
 demo: build
 	./scripts/demo.sh
+
+integration: build
+	ctest --preset debug -R 'Server|Scenario|Trace' -j $(JOBS)
+
+replay: build
+	./build/debug/fxq_simulator --config $(CONFIG) --scenario configs/scenarios/$(SCENARIO).json \
+		--seed $(SEED) --out build/traces/$(SCENARIO)-$(SEED)
+	./build/debug/fxq_replay --config $(CONFIG) --trace build/traces/$(SCENARIO)-$(SEED) --timeline \
+		--out build/traces/$(SCENARIO)-$(SEED)/policy_samples.csv
 
 $(VENV)/bin/python: python/requirements.txt
 	$(PYTHON) -m venv $(VENV)

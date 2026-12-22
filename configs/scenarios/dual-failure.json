@@ -1,0 +1,9 @@
+{
+  "name": "dual-failure",
+  "description": "S3: feed-b and feed-c disconnect between 3s and 6s, then reconnect with new sessions",
+  "duration_ms": 10000,
+  "faults": [
+    {"kind": "disconnect", "source": "feed-b", "start_ms": 3000, "end_ms": 6000},
+    {"kind": "disconnect", "source": "feed-c", "start_ms": 3000, "end_ms": 6000}
+  ]
+}

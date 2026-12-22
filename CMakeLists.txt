@@ -65,6 +65,24 @@ add_library(fxq_api
 )
 target_link_libraries(fxq_api PUBLIC fxq_core PRIVATE fxq_warnings)
 
+add_library(fxq_simulation
+    src/simulation/scenario.cpp
+    src/simulation/generator.cpp
+    src/simulation/trace_io.cpp
+)
+target_link_libraries(fxq_simulation PUBLIC fxq_core PRIVATE fxq_warnings)
+
+add_library(fxq_experiment
+    src/experiment/replay.cpp
+)
+target_link_libraries(fxq_experiment PUBLIC fxq_core fxq_simulation PRIVATE fxq_warnings)
+
+add_executable(fxq_simulator apps/simulator/main.cpp)
+target_link_libraries(fxq_simulator PRIVATE fxq_simulation fxq_warnings)
+
+add_executable(fxq_replay apps/replay/main.cpp)
+target_link_libraries(fxq_replay PRIVATE fxq_experiment fxq_warnings)
+
 add_executable(fxquorum apps/fxquorum/main.cpp)
 target_link_libraries(fxquorum PRIVATE fxq_api fxq_warnings)
 
@@ -86,8 +104,9 @@ if(FXQ_BUILD_TESTS)
         tests/unit/forward_test.cpp
         tests/unit/api_test.cpp
         tests/integration/server_test.cpp
+        tests/integration/scenario_test.cpp
     )
     target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    target_link_libraries(fxq_tests PRIVATE fxq_api fxq_warnings GTest::gtest_main)
+    target_link_libraries(fxq_tests PRIVATE fxq_api fxq_experiment fxq_warnings GTest::gtest_main)
     gtest_discover_tests(fxq_tests DISCOVERY_MODE PRE_TEST)
 endif()

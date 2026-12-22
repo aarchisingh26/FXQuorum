@@ -1,0 +1,8 @@
+{
+  "name": "outlier-feed",
+  "description": "S2: feed-b is 20 bps off with a normal spread between 3s and 6s",
+  "duration_ms": 10000,
+  "faults": [
+    {"kind": "price_offset", "label": "outlier", "offsets_bps": {"feed-b": 20}, "start_ms": 3000, "end_ms": 6000}
+  ]
+}

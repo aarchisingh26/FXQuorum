@@ -1,0 +1,8 @@
+{
+  "name": "frozen-feed",
+  "description": "S1: feed-c stops publishing between 3s and 6s without disconnecting",
+  "duration_ms": 10000,
+  "faults": [
+    {"kind": "freeze", "source": "feed-c", "start_ms": 3000, "end_ms": 6000}
+  ]
+}

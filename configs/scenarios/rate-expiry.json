@@ -1,0 +1,10 @@
+{
+  "name": "rate-expiry",
+  "description": "S7: rate refresh stops after 20s; forwards withdraw at 80s while spot stays up; refresh resumes at 85s",
+  "duration_ms": 90000,
+  "rate_refresh_ms": 5000,
+  "sample_interval_ms": 50,
+  "faults": [
+    {"kind": "rate_freeze", "start_ms": 20001, "end_ms": 85000}
+  ]
+}

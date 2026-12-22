@@ -104,7 +104,7 @@ private:
         net::async_write(stream_, net::buffer(*message),
                          [self, message](beast::error_code ec, std::size_t) {
                              self->stream_.expires_never();
-                             if (ec) {
+                             if (ec || self->closed_) {
                                  self->close();
                                  return;
                              }

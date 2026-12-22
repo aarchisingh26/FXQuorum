@@ -1,0 +1,20 @@
+{
+  "name": "mixed-faults",
+  "description": "S10: a longer run on all pairs with overlapping faults on every source",
+  "duration_ms": 60000,
+  "pairs": ["EUR/USD", "USD/CAD", "USD/JPY"],
+  "volatility_bps_per_sqrt_s": 1.0,
+  "faults": [
+    {"kind": "freeze", "source": "feed-c", "start_ms": 5000, "end_ms": 9000},
+    {"kind": "price_offset", "label": "outlier", "offsets_bps": {"feed-b": 15}, "start_ms": 12000, "end_ms": 16000},
+    {"kind": "disconnect", "source": "feed-a", "start_ms": 20000, "end_ms": 23000},
+    {"kind": "sequence_gap", "source": "feed-b", "start_ms": 26000},
+    {"kind": "stale_timestamp", "source": "feed-c", "start_ms": 30000, "end_ms": 30200, "shift_ms": 500},
+    {"kind": "price_offset", "label": "correlated", "offsets_bps": {"feed-a": 25, "feed-c": 25}, "start_ms": 34000, "end_ms": 37000},
+    {"kind": "wide_spread", "source": "feed-a", "start_ms": 40000, "end_ms": 42000, "spread_ticks": 120},
+    {"kind": "disconnect", "source": "feed-b", "start_ms": 45000, "end_ms": 47000},
+    {"kind": "freeze", "source": "feed-c", "start_ms": 45500, "end_ms": 48000},
+    {"kind": "jump", "jump_bps": 6, "start_ms": 52000, "end_ms": 52001},
+    {"kind": "stall", "start_ms": 55000, "end_ms": 55600}
+  ]
+}

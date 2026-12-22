@@ -1,0 +1,10 @@
+{
+  "name": "ambiguous-quorum",
+  "description": "S4: A agrees with B and B with C, but A and C are 4 bps apart",
+  "duration_ms": 10000,
+  "volatility_bps_per_sqrt_s": 0.0,
+  "noise_ticks": 0,
+  "faults": [
+    {"kind": "price_offset", "label": "ambiguous", "offsets_bps": {"feed-a": -2, "feed-c": 2}, "start_ms": 3000, "end_ms": 6000}
+  ]
+}
