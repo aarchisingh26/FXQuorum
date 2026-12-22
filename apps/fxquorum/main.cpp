@@ -1,3 +1,4 @@
+#include "fxquorum/api/server.hpp"
 #include "fxquorum/clock/time_format.hpp"
 #include "fxquorum/config/config.hpp"
 #include "fxquorum/engine/engine.hpp"
@@ -27,11 +28,13 @@ struct Options {
     std::optional<std::int64_t> duration_ms;
     std::optional<std::uint64_t> seed;
     std::string instance_id = "local";
+    std::optional<std::string> listen;
+    bool quiet = false;
 };
 
 void usage(std::ostream& out) {
     out << "usage: fxquorum [--config PATH] [--check-config] [--duration-ms N] [--seed N]\n"
-           "                [--instance-id ID]\n";
+           "                [--instance-id ID] [--listen HOST:PORT] [--quiet]\n";
 }
 
 std::optional<Options> parse_args(int argc, char** argv) {
@@ -48,6 +51,10 @@ std::optional<Options> parse_args(int argc, char** argv) {
             o.check_only = true;
             continue;
         }
+        if (arg == "--quiet") {
+            o.quiet = true;
+            continue;
+        }
         auto v = value();
         if (!v) {
             return std::nullopt;
@@ -61,6 +68,8 @@ std::optional<Options> parse_args(int argc, char** argv) {
                 o.seed = std::stoull(*v);
             } else if (arg == "--instance-id") {
                 o.instance_id = *v;
+            } else if (arg == "--listen") {
+                o.listen = *v;
             } else {
                 return std::nullopt;
             }
@@ -117,13 +126,58 @@ int main(int argc, char** argv) {
     std::signal(SIGINT, on_signal);
     std::signal(SIGTERM, on_signal);
 
+    if (opts->listen) {
+        auto colon = opts->listen->rfind(':');
+        if (colon == std::string::npos) {
+            usage(std::cerr);
+            return 2;
+        }
+        config.http.host = opts->listen->substr(0, colon);
+        config.http.port = static_cast<std::uint16_t>(std::stoi(opts->listen->substr(colon + 1)));
+    }
+
     fxq::SystemClock clock;
     fxq::SnapshotStore store;
-    fxq::Engine engine(config, fxq::SpotPolicy::StrictQuorum, opts->instance_id, store);
+    fxq::ApiCounters api_counters;
+    fxq::EngineRunner* runner_ptr = nullptr;
+
+    fxq::ApiContext api{
+        config,  store,
+        clock,   nullptr,
+        nullptr, std::max<fxq::Nanos>(std::chrono::seconds(1), config.engine.expiry_tick * 40),
+        nullptr, &api_counters};
+    api.ready = [&] {
+        return runner_ptr && runner_ptr->running();
+    };
+    api.heartbeat = [&] {
+        return runner_ptr ? runner_ptr->heartbeat() : fxq::Timestamp{};
+    };
+
+    fxq::ServerOptions server_opts;
+    server_opts.host = config.http.host;
+    server_opts.port = config.http.port;
+    server_opts.max_sse_subscribers = config.engine.max_sse_subscribers;
+    server_opts.read_header_timeout = config.http.read_header_timeout;
+    server_opts.idle_timeout = config.http.idle_timeout;
+    fxq::HttpServer server(api, server_opts);
+
+    fxq::ObserverList observers;
+    observers.add(&server);
+    fxq::Engine engine(config, fxq::SpotPolicy::StrictQuorum, opts->instance_id, store, &observers);
     fxq::EngineRunner runner(engine, clock, config.engine.queue_capacity,
                              config.engine.expiry_tick);
+    runner_ptr = &runner;
     fxq::LiveFeeds feeds(config, runner, clock, opts->seed.value_or(config.simulation.seed));
 
+    try {
+        server.start();
+    } catch (const std::exception& e) {
+        std::cerr << "cannot listen on " << config.http.host << ":" << config.http.port << ": "
+                  << e.what() << "\n";
+        return 1;
+    }
+    std::cout << "listening on http://" << config.http.host << ":" << server.port() << "\n"
+              << std::flush;
     runner.start();
     feeds.start();
 
@@ -132,7 +186,7 @@ int main(int argc, char** argv) {
     auto next_report = std::chrono::steady_clock::now() + std::chrono::seconds(1);
     while (!g_interrupted.load() && std::chrono::steady_clock::now() < deadline) {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        if (std::chrono::steady_clock::now() >= next_report) {
+        if (!opts->quiet && std::chrono::steady_clock::now() >= next_report) {
             next_report += std::chrono::seconds(1);
             auto bundle = store.load();
             std::cout << fxq::format_utc(clock.now()) << " rev=" << bundle->revision
@@ -145,6 +199,7 @@ int main(int argc, char** argv) {
 
     feeds.stop();
     runner.stop();
+    server.stop();
     std::cout << "stopped: processed=" << runner.processed() << " overloads=" << runner.overloads()
               << "\n";
     return 0;

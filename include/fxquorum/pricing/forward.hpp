@@ -50,6 +50,8 @@ struct RateBookState {
     }
 };
 
+Reason rate_availability(const RateBookState& state, Timestamp now);
+
 class RateBook {
 public:
     explicit RateBook(const EngineConfig& engine) : engine_(engine) {}
@@ -58,7 +60,7 @@ public:
     bool on_rejected(const RateRejected& e);
 
     const RateBookState& state() const { return state_; }
-    Reason availability(Timestamp now) const;
+    Reason availability(Timestamp now) const { return rate_availability(state_, now); }
 
 private:
     const EngineConfig& engine_;
@@ -81,7 +83,7 @@ struct ForwardSnapshot {
 struct SpotDecision;
 
 ForwardSnapshot build_forward(const PairConfig& pair, const SpotDecision& spot,
-                              std::uint64_t spot_version, const RateBook& rates, int days,
+                              std::uint64_t spot_version, const RateBookState& rates, int days,
                               Timestamp now);
 
 }

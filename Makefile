@@ -35,6 +35,8 @@ help:
 	@echo "  fmt            format sources in place"
 	@echo "  fmt-check      fail if sources are not formatted"
 	@echo "  lint           clang-tidy over owned sources"
+	@echo "  run            start the service with live simulated feeds"
+	@echo "  demo           start the service and query it with curl"
 	@echo "  sanitize       build and test with ASan + UBSan"
 	@echo "  race           build and test with TSan"
 	@echo "  verify-python  oracle unit tests and golden fixture check"
@@ -77,6 +79,9 @@ race:
 
 run: build
 	./build/debug/fxquorum --config $(CONFIG)
+
+demo: build
+	./scripts/demo.sh
 
 $(VENV)/bin/python: python/requirements.txt
 	$(PYTHON) -m venv $(VENV)

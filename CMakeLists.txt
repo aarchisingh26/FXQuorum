@@ -57,8 +57,16 @@ target_link_libraries(fxq_core
     PUBLIC nlohmann_json::nlohmann_json Boost::headers Threads::Threads
     PRIVATE fxq_warnings)
 
+add_library(fxq_api
+    src/api/views.cpp
+    src/api/router.cpp
+    src/api/sse.cpp
+    src/api/server.cpp
+)
+target_link_libraries(fxq_api PUBLIC fxq_core PRIVATE fxq_warnings)
+
 add_executable(fxquorum apps/fxquorum/main.cpp)
-target_link_libraries(fxquorum PRIVATE fxq_core fxq_warnings)
+target_link_libraries(fxquorum PRIVATE fxq_api fxq_warnings)
 
 if(FXQ_BUILD_TESTS)
     enable_testing()
@@ -76,8 +84,10 @@ if(FXQ_BUILD_TESTS)
         tests/unit/engine_test.cpp
         tests/unit/runner_test.cpp
         tests/unit/forward_test.cpp
+        tests/unit/api_test.cpp
+        tests/integration/server_test.cpp
     )
     target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    target_link_libraries(fxq_tests PRIVATE fxq_core fxq_warnings GTest::gtest_main)
+    target_link_libraries(fxq_tests PRIVATE fxq_api fxq_warnings GTest::gtest_main)
     gtest_discover_tests(fxq_tests DISCOVERY_MODE PRE_TEST)
 endif()

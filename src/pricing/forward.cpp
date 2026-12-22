@@ -94,23 +94,22 @@ bool RateBook::on_rejected(const RateRejected& e) {
     return true;
 }
 
-Reason RateBook::availability(Timestamp now) const {
-    if (!state_.current) {
-        return state_.reason == Reason::None ? Reason::RateMissing : state_.reason;
+Reason rate_availability(const RateBookState& state, Timestamp now) {
+    if (!state.current) {
+        return state.reason == Reason::None ? Reason::RateMissing : state.reason;
     }
-    if (now >= state_.current->expiry) {
+    if (now >= state.current->expiry) {
         return Reason::RateStale;
     }
     return Reason::None;
 }
 
 ForwardSnapshot build_forward(const PairConfig& pair, const SpotDecision& spot,
-                              std::uint64_t spot_version, const RateBook& rates, int days,
+                              std::uint64_t spot_version, const RateBookState& book, int days,
                               Timestamp now) {
     ForwardSnapshot f;
     f.days = days;
     f.spot_version = spot_version;
-    const auto& book = rates.state();
     if (book.current) {
         f.rate_version = book.current->snapshot.version;
     }
@@ -123,7 +122,7 @@ ForwardSnapshot build_forward(const PairConfig& pair, const SpotDecision& spot,
         return f;
     }
     const RateView* view = book.current ? &*book.current : nullptr;
-    if (auto r = rates.availability(now); r != Reason::None || !view) {
+    if (auto r = rate_availability(book, now); r != Reason::None || !view) {
         f.reason = r == Reason::None ? Reason::RateMissing : r;
         return f;
     }

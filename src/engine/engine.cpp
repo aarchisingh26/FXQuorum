@@ -97,7 +97,7 @@ bool Engine::reevaluate(PairIndex pair, Timestamp now) {
     forwards.reserve(config_.pricing.tenors_days.size());
     for (int days : config_.pricing.tenors_days) {
         forwards.push_back(
-            build_forward(config_.pairs[pair], ps.spot, ps.version, rates_, days, now));
+            build_forward(config_.pairs[pair], ps.spot, ps.version, rates_.state(), days, now));
     }
     bool forwards_changed = forwards != ps.forwards;
     if (forwards_changed) {
