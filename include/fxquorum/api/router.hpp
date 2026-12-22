@@ -25,10 +25,10 @@ struct ApiContext {
     const Config& config;
     const SnapshotStore& store;
     const Clock& clock;
-    std::function<bool()> ready;
-    std::function<Timestamp()> heartbeat;
+    std::function<bool()> ready = nullptr;
+    std::function<Timestamp()> heartbeat = nullptr;
     Nanos heartbeat_limit{std::chrono::seconds(2)};
-    std::function<std::string()> metrics;
+    std::function<std::string()> metrics = nullptr;
     ApiCounters* counters = nullptr;
 };
 

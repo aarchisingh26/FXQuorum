@@ -25,7 +25,7 @@ SOURCES := $(shell find apps include src tests benchmarks -name '*.cpp' -o -name
 TIDY_SOURCES := $(shell find apps src -name '*.cpp' 2>/dev/null)
 
 .PHONY: golden help configure build release test fmt fmt-check lint sanitize race run demo integration \
-        replay experiment bench profile verify-python acceptance clean
+        replay monitoring-check experiment bench profile verify-python acceptance clean
 
 help:
 	@echo "targets:"
@@ -37,6 +37,7 @@ help:
 	@echo "  lint           clang-tidy over owned sources"
 	@echo "  run            start the service with live simulated feeds"
 	@echo "  demo           start the service and query it with curl"
+	@echo "  monitoring-check  validate alert rules and dashboard provisioning"
 	@echo "  integration    server, scenario and trace tests"
 	@echo "  replay         SCENARIO=frozen-feed SEED=42: generate a trace and replay it"
 	@echo "  sanitize       build and test with ASan + UBSan"
@@ -84,6 +85,11 @@ run: build
 
 demo: build
 	./scripts/demo.sh
+
+monitoring-check:
+	docker run --rm --entrypoint promtool -v "$(CURDIR)/monitoring:/m:ro" prom/prometheus:v3.5.0 check rules /m/alerts.yml
+	python3 scripts/make_dashboard.py build/dashboard-check.json
+	diff -q build/dashboard-check.json monitoring/grafana/dashboards/fxquorum.json
 
 integration: build
 	ctest --preset debug -R 'Server|Scenario|Trace' -j $(JOBS)

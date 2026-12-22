@@ -65,6 +65,14 @@ add_library(fxq_api
 )
 target_link_libraries(fxq_api PUBLIC fxq_core PRIVATE fxq_warnings)
 
+find_package(prometheus-cpp CONFIG REQUIRED)
+
+add_library(fxq_telemetry
+    src/telemetry/metrics.cpp
+    src/telemetry/audit.cpp
+)
+target_link_libraries(fxq_telemetry PUBLIC fxq_api PRIVATE prometheus-cpp::core fxq_warnings)
+
 add_library(fxq_simulation
     src/simulation/scenario.cpp
     src/simulation/generator.cpp
@@ -84,7 +92,7 @@ add_executable(fxq_replay apps/replay/main.cpp)
 target_link_libraries(fxq_replay PRIVATE fxq_experiment fxq_warnings)
 
 add_executable(fxquorum apps/fxquorum/main.cpp)
-target_link_libraries(fxquorum PRIVATE fxq_api fxq_warnings)
+target_link_libraries(fxquorum PRIVATE fxq_api fxq_telemetry fxq_warnings)
 
 if(FXQ_BUILD_TESTS)
     enable_testing()
@@ -103,10 +111,11 @@ if(FXQ_BUILD_TESTS)
         tests/unit/runner_test.cpp
         tests/unit/forward_test.cpp
         tests/unit/api_test.cpp
+        tests/unit/telemetry_test.cpp
         tests/integration/server_test.cpp
         tests/integration/scenario_test.cpp
     )
     target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    target_link_libraries(fxq_tests PRIVATE fxq_api fxq_experiment fxq_warnings GTest::gtest_main)
+    target_link_libraries(fxq_tests PRIVATE fxq_api fxq_telemetry fxq_experiment fxq_warnings GTest::gtest_main)
     gtest_discover_tests(fxq_tests DISCOVERY_MODE PRE_TEST)
 endif()

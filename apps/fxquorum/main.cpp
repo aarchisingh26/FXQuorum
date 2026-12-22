@@ -6,7 +6,10 @@
 #include "fxquorum/feed/live_feed.hpp"
 #include "fxquorum/pricing/decimal.hpp"
 #include "fxquorum/pricing/forward.hpp"
+#include "fxquorum/telemetry/audit.hpp"
+#include "fxquorum/telemetry/metrics.hpp"
 
+#include <array>
 #include <csignal>
 #include <iostream>
 #include <optional>
@@ -22,6 +25,27 @@ void on_signal(int) {
     g_interrupted.store(true);
 }
 
+struct ChaosStep {
+    std::int64_t at_s;
+    std::string_view label;
+    int source;
+    bool frozen;
+    bool connected;
+    bool rates_frozen;
+};
+
+constexpr std::int64_t kChaosCycleS = 240;
+constexpr std::array<ChaosStep, 8> kChaos{{
+    {30, "freeze feed-c", 2, true, true, false},
+    {50, "thaw feed-c", 2, false, true, false},
+    {80, "disconnect feed-b", 1, false, false, false},
+    {90, "disconnect feed-c", 2, false, false, false},
+    {110, "reconnect feed-b", 1, false, true, false},
+    {115, "reconnect feed-c", 2, false, true, false},
+    {150, "freeze rates", -1, false, true, true},
+    {240, "thaw rates", -1, false, true, false},
+}};
+
 struct Options {
     std::string config_path = "configs/default.json";
     bool check_only = false;
@@ -30,11 +54,12 @@ struct Options {
     std::string instance_id = "local";
     std::optional<std::string> listen;
     bool quiet = false;
+    bool chaos = false;
 };
 
 void usage(std::ostream& out) {
     out << "usage: fxquorum [--config PATH] [--check-config] [--duration-ms N] [--seed N]\n"
-           "                [--instance-id ID] [--listen HOST:PORT] [--quiet]\n";
+           "                [--instance-id ID] [--listen HOST:PORT] [--quiet] [--chaos]\n";
 }
 
 std::optional<Options> parse_args(int argc, char** argv) {
@@ -49,6 +74,10 @@ std::optional<Options> parse_args(int argc, char** argv) {
         };
         if (arg == "--check-config") {
             o.check_only = true;
+            continue;
+        }
+        if (arg == "--chaos") {
+            o.chaos = true;
             continue;
         }
         if (arg == "--quiet") {
@@ -139,18 +168,36 @@ int main(int argc, char** argv) {
     fxq::SystemClock clock;
     fxq::SnapshotStore store;
     fxq::ApiCounters api_counters;
+    fxq::Logger logger(std::cerr);
+    fxq::Metrics metrics(config);
+    fxq::AuditLog audit(config, logger);
     fxq::EngineRunner* runner_ptr = nullptr;
+    fxq::HttpServer* server_ptr = nullptr;
 
-    fxq::ApiContext api{
-        config,  store,
-        clock,   nullptr,
-        nullptr, std::max<fxq::Nanos>(std::chrono::seconds(1), config.engine.expiry_tick * 40),
-        nullptr, &api_counters};
+    fxq::ApiContext api{config, store, clock};
+    api.heartbeat_limit =
+        std::max<fxq::Nanos>(std::chrono::seconds(1), config.engine.expiry_tick * 40);
+    api.counters = &api_counters;
     api.ready = [&] {
         return runner_ptr && runner_ptr->running();
     };
     api.heartbeat = [&] {
         return runner_ptr ? runner_ptr->heartbeat() : fxq::Timestamp{};
+    };
+    api.metrics = [&] {
+        fxq::ScrapeInputs in;
+        in.bundle = store.load();
+        in.now = clock.now();
+        if (runner_ptr) {
+            in.queue_depth = runner_ptr->queue_depth();
+            in.overloads = runner_ptr->overloads();
+        }
+        in.expired_spot_reads = api_counters.expired_spot_reads.load();
+        in.expired_forward_reads = api_counters.expired_forward_reads.load();
+        if (server_ptr) {
+            in.server = server_ptr->stats();
+        }
+        return metrics.scrape(in);
     };
 
     fxq::ServerOptions server_opts;
@@ -159,15 +206,19 @@ int main(int argc, char** argv) {
     server_opts.max_sse_subscribers = config.engine.max_sse_subscribers;
     server_opts.read_header_timeout = config.http.read_header_timeout;
     server_opts.idle_timeout = config.http.idle_timeout;
-    fxq::HttpServer server(api, server_opts);
+    fxq::HttpServer server(api, server_opts, &metrics);
+    server_ptr = &server;
 
     fxq::ObserverList observers;
+    observers.add(&metrics);
+    observers.add(&audit);
     observers.add(&server);
     fxq::Engine engine(config, fxq::SpotPolicy::StrictQuorum, opts->instance_id, store, &observers);
-    fxq::EngineRunner runner(engine, clock, config.engine.queue_capacity,
-                             config.engine.expiry_tick);
+    fxq::EngineRunner runner(engine, clock, config.engine.queue_capacity, config.engine.expiry_tick,
+                             256, &observers);
     runner_ptr = &runner;
-    fxq::LiveFeeds feeds(config, runner, clock, opts->seed.value_or(config.simulation.seed));
+    fxq::LiveFeeds feeds(config, runner, clock, opts->seed.value_or(config.simulation.seed),
+                         &metrics);
 
     try {
         server.start();
@@ -178,14 +229,42 @@ int main(int argc, char** argv) {
     }
     std::cout << "listening on http://" << config.http.host << ":" << server.port() << "\n"
               << std::flush;
+    logger.log(fxq::LogLevel::Info, "engine_started",
+               {{"instance", opts->instance_id},
+                {"listen", config.http.host + ":" + std::to_string(server.port())},
+                {"config", fxq::describe(config)}});
     runner.start();
     feeds.start();
 
     auto duration = fxq::Millis{opts->duration_ms.value_or(config.simulation.duration.count())};
     auto deadline = std::chrono::steady_clock::now() + duration;
     auto next_report = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+    auto started = std::chrono::steady_clock::now();
+    std::int64_t chaos_done = 0;
     while (!g_interrupted.load() && std::chrono::steady_clock::now() < deadline) {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        if (opts->chaos) {
+            auto elapsed_s = std::chrono::duration_cast<std::chrono::seconds>(
+                                 std::chrono::steady_clock::now() - started)
+                                 .count();
+            while (true) {
+                auto cycle = chaos_done / static_cast<std::int64_t>(kChaos.size());
+                const auto& step = kChaos[static_cast<std::size_t>(chaos_done) % kChaos.size()];
+                if (cycle * kChaosCycleS + step.at_s > elapsed_s) {
+                    break;
+                }
+                if (step.source < 0) {
+                    feeds.set_rates_frozen(step.rates_frozen);
+                } else {
+                    auto src = static_cast<fxq::SourceIndex>(step.source);
+                    feeds.set_frozen(src, step.frozen);
+                    feeds.set_connected(src, step.connected);
+                }
+                logger.log(fxq::LogLevel::Warn, "chaos_step",
+                           {{"step", step.label}, {"cycle", cycle}, {"synthetic", true}});
+                ++chaos_done;
+            }
+        }
         if (!opts->quiet && std::chrono::steady_clock::now() >= next_report) {
             next_report += std::chrono::seconds(1);
             auto bundle = store.load();
@@ -200,6 +279,11 @@ int main(int argc, char** argv) {
     feeds.stop();
     runner.stop();
     server.stop();
+    logger.log(fxq::LogLevel::Info, "engine_stopped",
+               {{"processed", runner.processed()},
+                {"overloads", runner.overloads()},
+                {"log_dropped", logger.dropped()}});
+    logger.flush();
     std::cout << "stopped: processed=" << runner.processed() << " overloads=" << runner.overloads()
               << "\n";
     return 0;

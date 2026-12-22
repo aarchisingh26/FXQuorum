@@ -11,7 +11,7 @@ namespace fxq {
 class EngineRunner {
 public:
     EngineRunner(Engine& engine, const Clock& clock, std::size_t queue_capacity, Millis tick,
-                 std::size_t batch_size = 256);
+                 std::size_t batch_size = 256, EngineObserver* observer = nullptr);
     ~EngineRunner();
 
     EngineRunner(const EngineRunner&) = delete;
@@ -39,6 +39,7 @@ private:
     BoundedQueue<Event> queue_;
     Millis tick_;
     std::size_t batch_size_;
+    EngineObserver* observer_;
     std::atomic<std::int64_t> heartbeat_{0};
     std::atomic<std::uint64_t> overloads_{0};
     std::atomic<std::uint64_t> processed_{0};

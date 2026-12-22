@@ -33,7 +33,13 @@ void Engine::apply(const Event& event, Timestamp now) {
     for (std::size_t i = 0; !diag_change && i < diags.size(); ++i) {
         diag_change = !diags[i].same_status(last_diags_[i]);
     }
-    if (changed || diag_change) {
+    bool refresh = false;
+    if (!changed && !diag_change && now - last_publish_at_ >= kDiagnosticsRefresh) {
+        for (std::size_t i = 0; !refresh && i < diags.size(); ++i) {
+            refresh = diags[i].last_received_at != last_diags_[i].last_received_at;
+        }
+    }
+    if (changed || diag_change || refresh) {
         publish(now, std::move(diags));
     }
     if (observer_) {
@@ -139,6 +145,7 @@ void Engine::publish(Timestamp now, std::vector<ProviderDiag> diags) {
     bundle->engine_instance_id = instance_id_;
     bundle->policy = std::string(to_string(policy_));
     bundle->published_at = now;
+    last_publish_at_ = now;
     bundle->pairs.reserve(pairs_.size());
     for (PairIndex p = 0; p < pairs_.size(); ++p) {
         const auto& ps = pairs_[p];

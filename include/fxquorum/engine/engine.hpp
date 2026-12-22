@@ -9,6 +9,8 @@
 
 namespace fxq {
 
+inline constexpr Nanos kDiagnosticsRefresh = std::chrono::seconds(1);
+
 class Engine {
 public:
     Engine(const Config& config, SpotPolicy policy, std::string instance_id, SnapshotStore& store,
@@ -45,6 +47,7 @@ private:
     RateBook rates_;
     std::vector<PairState> pairs_;
     std::vector<ProviderDiag> last_diags_;
+    Timestamp last_publish_at_{};
     std::uint64_t revision_ = 0;
 };
 

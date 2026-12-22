@@ -11,6 +11,7 @@ class EngineObserver {
 public:
     virtual ~EngineObserver() = default;
     virtual void on_event(std::string_view, Nanos) {}
+    virtual void on_queue_wait(std::string_view, Nanos) {}
     virtual void on_quote(SourceIndex, PairIndex, Outcome, Reason) {}
     virtual void on_decision(PairIndex, const SpotDecision&) {}
     virtual void on_transition(PairIndex, Status, const PairSnapshot&) {}
@@ -24,6 +25,11 @@ public:
     void on_event(std::string_view kind, Nanos d) override {
         for (auto* o : observers_) {
             o->on_event(kind, d);
+        }
+    }
+    void on_queue_wait(std::string_view kind, Nanos d) override {
+        for (auto* o : observers_) {
+            o->on_queue_wait(kind, d);
         }
     }
     void on_quote(SourceIndex s, PairIndex p, Outcome out, Reason r) override {

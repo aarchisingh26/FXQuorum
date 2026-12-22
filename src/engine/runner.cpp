@@ -3,9 +3,9 @@
 namespace fxq {
 
 EngineRunner::EngineRunner(Engine& engine, const Clock& clock, std::size_t queue_capacity,
-                           Millis tick, std::size_t batch_size)
-    : engine_(engine), clock_(clock), queue_(queue_capacity), tick_(tick), batch_size_(batch_size) {
-}
+                           Millis tick, std::size_t batch_size, EngineObserver* observer)
+    : engine_(engine), clock_(clock), queue_(queue_capacity), tick_(tick), batch_size_(batch_size),
+      observer_(observer) {}
 
 EngineRunner::~EngineRunner() {
     stop();
@@ -52,7 +52,11 @@ void EngineRunner::run(const std::stop_token& stop) {
         batch.clear();
         queue_.pop_batch(batch, batch_size_, tick_, stop);
         for (auto& event : batch) {
-            engine_.apply(event, clock_.now());
+            Timestamp started = clock_.now();
+            if (observer_) {
+                observer_->on_queue_wait(event_kind(event), started - event_received_at(event));
+            }
+            engine_.apply(event, started);
         }
         processed_.fetch_add(batch.size(), std::memory_order_relaxed);
         Timestamp now = clock_.now();

@@ -1,0 +1,60 @@
+groups:
+  - name: fxquorum-demo
+    rules:
+      - alert: FxqPairUnavailable
+        expr: fxq_pair_available == 0
+        for: 30s
+        labels:
+          severity: warning
+          synthetic: "true"
+        annotations:
+          summary: "{{ $labels.pair }} has published no spot price for 30s"
+          description: "Synthetic demo alert. Check fxq_provider_eligible and fxq_quorum_decisions_total reasons for this pair."
+
+      - alert: FxqPairDegraded
+        expr: fxq_pair_status{status="DEGRADED"} == 1
+        for: 2m
+        labels:
+          severity: info
+          synthetic: "true"
+        annotations:
+          summary: "{{ $labels.pair }} has priced from two sources for 2m"
+          description: "Synthetic demo alert. One more source failure makes the pair unavailable."
+
+      - alert: FxqQueueOverload
+        expr: increase(fxq_overload_total[1m]) > 0
+        for: 0s
+        labels:
+          severity: critical
+          synthetic: "true"
+        annotations:
+          summary: "Engine queue refused events in the last minute"
+          description: "Synthetic demo alert. Inputs exceed processing capacity; prices expire rather than serve stale data."
+
+      - alert: FxqQueueBacklog
+        expr: fxq_queue_depth > 1024
+        for: 15s
+        labels:
+          severity: warning
+          synthetic: "true"
+        annotations:
+          summary: "Engine queue above 25% of capacity for 15s"
+
+      - alert: FxqRateSnapshotStale
+        expr: fxq_rate_snapshot_age_seconds > 60 or fxq_rate_snapshot_age_seconds != fxq_rate_snapshot_age_seconds
+        for: 15s
+        labels:
+          severity: warning
+          synthetic: "true"
+        annotations:
+          summary: "Rate snapshot older than 60s or missing"
+          description: "Synthetic demo alert. Forwards withdraw at 80s; spot is unaffected."
+
+      - alert: FxqScrapeDown
+        expr: up{job="fxquorum"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          synthetic: "true"
+        annotations:
+          summary: "Prometheus cannot scrape FXQuorum"

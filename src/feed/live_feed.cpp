@@ -23,8 +23,9 @@ std::int64_t default_start_ticks(const PairConfig& pair) {
 }
 
 LiveFeeds::LiveFeeds(const Config& config, EngineRunner& runner, const Clock& clock,
-                     std::uint64_t seed)
-    : config_(config), runner_(runner), clock_(clock), seed_(seed), origin_(clock.now()) {}
+                     std::uint64_t seed, IngressObserver* ingress)
+    : config_(config), runner_(runner), clock_(clock), seed_(seed), ingress_(ingress),
+      origin_(clock.now()) {}
 
 LiveFeeds::~LiveFeeds() {
     stop();
@@ -104,6 +105,7 @@ void LiveFeeds::run_rates(const std::stop_token& stop) {
                 frame["rates"][ccy] = r;
             }
             auto decoded = decode_rate_snapshot(frame.dump(), clock_.now(), config_);
+            note(0, "rate");
             std::visit([&](auto& e) { runner_.submit_for(std::move(e), Millis{100}, stop); },
                        decoded);
         }
@@ -131,6 +133,7 @@ void LiveFeeds::run_source(SourceIndex source, const std::stop_token& stop) {
         } else if (!want_online && online) {
             runner_.submit_for(SourceDisconnected{source, session, clock_.now(), "operator"},
                                Millis{100}, stop);
+            note(source, "disconnect");
             online = false;
         }
 
@@ -145,10 +148,13 @@ void LiveFeeds::run_source(SourceIndex source, const std::stop_token& stop) {
                 auto frame = make_frame(source, p, session, seq, now, rng);
                 auto decoded = decode_quote(frame, source, clock_.now(), config_);
                 if (auto* q = std::get_if<QuoteReceived>(&decoded)) {
+                    note(source, "quote");
                     runner_.submit(std::move(*q));
                 } else if (auto* r = std::get_if<QuoteRejected>(&decoded)) {
+                    note(source, "quote");
                     runner_.submit(std::move(*r));
                 } else {
+                    note(source, "adapter_reject");
                     adapter_rejects_.fetch_add(1, std::memory_order_relaxed);
                 }
             }
