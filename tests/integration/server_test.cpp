@@ -146,6 +146,7 @@ TEST_F(ServerTest, ConcurrentReaders) {
 }
 
 TEST_F(ServerTest, SseStreamsSnapshotsAndCleansUp) {
+    opts.sse_queue_limit = ServerOptions{}.sse_queue_limit;
     start(true);
     auto port = server->port();
     {
@@ -157,15 +158,27 @@ TEST_F(ServerTest, SseStreamsSnapshotsAndCleansUp) {
         std::string received;
         std::array<char, 4096> buf{};
         auto deadline = std::chrono::steady_clock::now() + 5s;
+        boost::system::error_code ec;
         while (received.find("event: forward") == std::string::npos &&
                std::chrono::steady_clock::now() < deadline) {
-            auto n = sock.read_some(net::buffer(buf));
+            auto n = sock.read_some(net::buffer(buf), ec);
             received.append(buf.data(), n);
+            if (ec) {
+                break;
+            }
         }
+        auto st = server->stats();
+        ASSERT_FALSE(ec) << ec.message() << " dropped_slow=" << st.sse_dropped_slow
+                         << " disconnected=" << st.sse_disconnected
+                         << " rejected=" << st.sse_rejected_full << " bytes=" << received.size()
+                         << "\n"
+                         << received.substr(0, 600);
         EXPECT_NE(received.find("text/event-stream"), std::string::npos);
         EXPECT_NE(received.find("event: quote"), std::string::npos);
         EXPECT_NE(received.find("event: forward"), std::string::npos);
-        EXPECT_EQ(server->stats().sse_subscribers, 1u);
+        st = server->stats();
+        EXPECT_EQ(st.sse_subscribers, 1u);
+        EXPECT_EQ(st.sse_dropped_slow, 0u);
     }
     EXPECT_TRUE(eventually([&] { return server->stats().sse_subscribers == 0; }));
 }

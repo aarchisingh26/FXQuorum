@@ -120,10 +120,24 @@ TEST(EngineRunner, TicksWithoutInputAndShutsDown) {
     EXPECT_FALSE(runner.running());
 }
 
+class WithdrawalDepth final : public EngineObserver {
+public:
+    const EngineRunner* runner = nullptr;
+    std::atomic<std::int64_t> depth{-1};
+
+    void on_transition(PairIndex pair, Status, const PairSnapshot& now) override {
+        if (runner != nullptr && pair == 0 && now.spot.status == Status::Unavailable &&
+            depth.load() < 0) {
+            depth.store(static_cast<std::int64_t>(runner->queue_depth()));
+        }
+    }
+};
+
 TEST(EngineRunner, ExpiryIsNotStarvedByBursts) {
     ManualClock clock(origin());
     SnapshotStore store;
-    Engine engine(default_config(), SpotPolicy::StrictQuorum, "t", store);
+    WithdrawalDepth withdrawal;
+    Engine engine(default_config(), SpotPolicy::StrictQuorum, "t", store, &withdrawal);
     EngineRunner runner(engine, clock, 100'000, 5ms, 64);
     for (SourceIndex s = 0; s < kSourceCount; ++s) {
         runner.submit(SourceConnected{s, session_for(s), clock.now()});
@@ -141,10 +155,11 @@ TEST(EngineRunner, ExpiryIsNotStarvedByBursts) {
     for (int i = 0; i < 50'000; ++i) {
         flood.submit(QuoteReceived{quote(0, 2, 0, 108498, 108502)});
     }
+    withdrawal.runner = &flood;
     clock.advance(400ms);
     flood.start();
     ASSERT_TRUE(eventually([&] { return !store.load()->pairs[0].spot.available(); }));
-    EXPECT_GT(flood.queue_depth(), 0u);
+    EXPECT_GT(withdrawal.depth.load(), 40'000);
     flood.stop();
 }
 
