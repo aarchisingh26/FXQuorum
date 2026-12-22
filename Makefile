@@ -47,6 +47,7 @@ help:
 	@echo "  profile        sample-profile the engine quote path into results/bench"
 	@echo "  verify-python  oracle unit tests and golden fixture check"
 	@echo "  golden         regenerate tests/golden/forwards.json from the oracle"
+	@echo "  acceptance     full acceptance matrix, nonzero on failure (FAST=1 skips sanitizers, COMPOSE=0 skips docker)"
 	@echo "  clean          remove build directories"
 
 build/debug/build.ninja:
@@ -127,6 +128,9 @@ verify-python: $(VENV)/bin/python build
 
 golden: $(VENV)/bin/python
 	$(VENV)/bin/python python/fx_oracle.py --write tests/golden/forwards.json
+
+acceptance:
+	./scripts/acceptance.sh
 
 clean:
 	rm -rf build

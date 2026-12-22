@@ -1,0 +1,10 @@
+.git
+.github
+.venv
+.cache
+.pytest_cache
+build
+private
+results
+compile_commands.json
+**/__pycache__
