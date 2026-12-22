@@ -7,40 +7,42 @@ namespace fxq {
 Engine::Engine(const Config& config, SpotPolicy policy, std::string instance_id,
                SnapshotStore& store, EngineObserver* observer)
     : config_(config), policy_(policy), instance_id_(std::move(instance_id)), store_(store),
-      observer_(observer), tracker_(config), rates_(config.engine), pairs_(config.pairs.size()) {
+      observer_(observer), tracker_(config), rates_(config.engine), pairs_(config.pairs.size()),
+      dirty_(config.pairs.size(), false) {
     for (PairIndex p = 0; p < pairs_.size(); ++p) {
         pairs_[p].spot =
             evaluate_spot(policy_, collect_candidates(tracker_, p, Timestamp{}), config_.pairs[p]);
+        pairs_[p].memos.resize(config_.pricing.tenors_days.size());
     }
-    auto diags = diagnostics();
-    publish(Timestamp{}, std::move(diags));
+    fill_diagnostics(diags_);
+    publish(Timestamp{});
 }
 
 void Engine::apply(const Event& event, Timestamp now) {
     auto started = std::chrono::steady_clock::now();
-    std::vector<bool> dirty(pairs_.size(), false);
-    bool all_pairs = handle(event, now, dirty);
+    dirty_.assign(pairs_.size(), false);
+    bool all_pairs = handle(event, now, dirty_);
 
     bool changed = false;
     for (PairIndex p = 0; p < pairs_.size(); ++p) {
         bool expired = tracker_.expire(p, now);
-        if (dirty[p] || expired || all_pairs) {
+        if (dirty_[p] || expired || all_pairs) {
             changed |= reevaluate(p, now);
         }
     }
-    auto diags = diagnostics();
-    bool diag_change = diags.size() != last_diags_.size();
-    for (std::size_t i = 0; !diag_change && i < diags.size(); ++i) {
-        diag_change = !diags[i].same_status(last_diags_[i]);
+    fill_diagnostics(diags_);
+    bool diag_change = diags_.size() != last_diags_.size();
+    for (std::size_t i = 0; !diag_change && i < diags_.size(); ++i) {
+        diag_change = !diags_[i].same_status(last_diags_[i]);
     }
     bool refresh = false;
     if (!changed && !diag_change && now - last_publish_at_ >= kDiagnosticsRefresh) {
-        for (std::size_t i = 0; !refresh && i < diags.size(); ++i) {
-            refresh = diags[i].last_received_at != last_diags_[i].last_received_at;
+        for (std::size_t i = 0; !refresh && i < diags_.size(); ++i) {
+            refresh = diags_[i].last_received_at != last_diags_[i].last_received_at;
         }
     }
     if (changed || diag_change || refresh) {
-        publish(now, std::move(diags));
+        publish(now);
     }
     if (observer_) {
         observer_->on_event(event_kind(event), std::chrono::steady_clock::now() - started);
@@ -100,10 +102,11 @@ bool Engine::reevaluate(PairIndex pair, Timestamp now) {
     }
 
     std::vector<ForwardSnapshot> forwards;
-    forwards.reserve(config_.pricing.tenors_days.size());
-    for (int days : config_.pricing.tenors_days) {
-        forwards.push_back(
-            build_forward(config_.pairs[pair], ps.spot, ps.version, rates_.state(), days, now));
+    const auto& tenors = config_.pricing.tenors_days;
+    forwards.reserve(tenors.size());
+    for (std::size_t t = 0; t < tenors.size(); ++t) {
+        forwards.push_back(build_forward(config_.pairs[pair], ps.spot, ps.version, rates_.state(),
+                                         tenors[t], now, &ps.memos[t]));
     }
     bool forwards_changed = forwards != ps.forwards;
     if (forwards_changed) {
@@ -113,14 +116,14 @@ bool Engine::reevaluate(PairIndex pair, Timestamp now) {
     return spot_changed || forwards_changed;
 }
 
-std::vector<ProviderDiag> Engine::diagnostics() const {
-    std::vector<ProviderDiag> out;
-    out.reserve(kSourceCount * pairs_.size());
+void Engine::fill_diagnostics(std::vector<ProviderDiag>& out) const {
+    out.resize(kSourceCount * pairs_.size());
+    std::size_t i = 0;
     for (SourceIndex s = 0; s < kSourceCount; ++s) {
         const auto& session = tracker_.session(s);
         for (PairIndex p = 0; p < pairs_.size(); ++p) {
             const auto& st = tracker_.state(s, p);
-            ProviderDiag d;
+            ProviderDiag& d = out[i++];
             d.source = s;
             d.pair = p;
             d.connected = session.connected;
@@ -130,16 +133,15 @@ std::vector<ProviderDiag> Engine::diagnostics() const {
             d.streak = st.streak;
             d.highest_sequence = st.highest_sequence;
             d.last_received_at = st.last_received_at;
+            d.quote_expiry.reset();
             if (st.candidate) {
                 d.quote_expiry = st.candidate->expiry;
             }
-            out.push_back(std::move(d));
         }
     }
-    return out;
 }
 
-void Engine::publish(Timestamp now, std::vector<ProviderDiag> diags) {
+void Engine::publish(Timestamp now) {
     auto bundle = std::make_shared<SnapshotBundle>();
     bundle->revision = ++revision_;
     bundle->engine_instance_id = instance_id_;
@@ -153,8 +155,8 @@ void Engine::publish(Timestamp now, std::vector<ProviderDiag> diags) {
             {p, ps.version, ps.evaluated_at, ps.spot, ps.forward_revision, ps.forwards});
     }
     bundle->rates = rates_.state();
-    last_diags_ = diags;
-    bundle->providers = std::move(diags);
+    bundle->providers = diags_;
+    std::swap(last_diags_, diags_);
     std::shared_ptr<const SnapshotBundle> frozen = std::move(bundle);
     store_.store(frozen);
     if (observer_) {

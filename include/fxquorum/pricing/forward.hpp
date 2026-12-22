@@ -82,8 +82,32 @@ struct ForwardSnapshot {
 
 struct SpotDecision;
 
+class ForwardMemo {
+public:
+    std::variant<ForwardPrice, Reason> price(std::int64_t spot_bid, std::int64_t spot_ask,
+                                             std::int64_t base_rate, std::int64_t quote_rate,
+                                             int days, std::int64_t pip_ticks);
+    std::uint64_t hits() const { return hits_; }
+    std::uint64_t misses() const { return misses_; }
+
+private:
+    struct Key {
+        std::int64_t spot_bid;
+        std::int64_t spot_ask;
+        std::int64_t base_rate;
+        std::int64_t quote_rate;
+        int days;
+        std::int64_t pip_ticks;
+        bool operator==(const Key&) const = default;
+    };
+    std::optional<Key> key_;
+    std::variant<ForwardPrice, Reason> value_ = Reason::None;
+    std::uint64_t hits_ = 0;
+    std::uint64_t misses_ = 0;
+};
+
 ForwardSnapshot build_forward(const PairConfig& pair, const SpotDecision& spot,
                               std::uint64_t spot_version, const RateBookState& rates, int days,
-                              Timestamp now);
+                              Timestamp now, ForwardMemo* memo = nullptr);
 
 }

@@ -104,9 +104,24 @@ Reason rate_availability(const RateBookState& state, Timestamp now) {
     return Reason::None;
 }
 
+std::variant<ForwardPrice, Reason> ForwardMemo::price(std::int64_t spot_bid, std::int64_t spot_ask,
+                                                      std::int64_t base_rate,
+                                                      std::int64_t quote_rate, int days,
+                                                      std::int64_t pip_ticks) {
+    Key key{spot_bid, spot_ask, base_rate, quote_rate, days, pip_ticks};
+    if (key_ == key) {
+        ++hits_;
+        return value_;
+    }
+    ++misses_;
+    value_ = price_forward(spot_bid, spot_ask, base_rate, quote_rate, days, pip_ticks);
+    key_ = key;
+    return value_;
+}
+
 ForwardSnapshot build_forward(const PairConfig& pair, const SpotDecision& spot,
                               std::uint64_t spot_version, const RateBookState& book, int days,
-                              Timestamp now) {
+                              Timestamp now, ForwardMemo* memo) {
     ForwardSnapshot f;
     f.days = days;
     f.spot_version = spot_version;
@@ -133,7 +148,8 @@ ForwardSnapshot build_forward(const PairConfig& pair, const SpotDecision& spot,
         f.reason = Reason::RateMissing;
         return f;
     }
-    auto priced = price_forward(spot.bid, spot.ask, *rb, *rq, days, pair.pip_ticks);
+    auto priced = memo ? memo->price(spot.bid, spot.ask, *rb, *rq, days, pair.pip_ticks)
+                       : price_forward(spot.bid, spot.ask, *rb, *rq, days, pair.pip_ticks);
     if (auto* reason = std::get_if<Reason>(&priced)) {
         f.reason = *reason;
         return f;

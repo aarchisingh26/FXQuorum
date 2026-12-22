@@ -43,6 +43,8 @@ help:
 	@echo "  sanitize       build and test with ASan + UBSan"
 	@echo "  race           build and test with TSan"
 	@echo "  experiment     all scenarios x seeds x policies, then reports in results/RUN_ID"
+	@echo "  bench          microbenchmarks, load sweep and sustained run into results/bench (QUICK=1 for short)"
+	@echo "  profile        sample-profile the engine quote path into results/bench"
 	@echo "  verify-python  oracle unit tests and golden fixture check"
 	@echo "  golden         regenerate tests/golden/forwards.json from the oracle"
 	@echo "  clean          remove build directories"
@@ -112,6 +114,12 @@ SEEDS ?= 1-10
 experiment: release $(VENV)/bin/python
 	./build/release/fxq_experiment --config configs/default.json --run-id $(RUN_ID) --seeds $(SEEDS)
 	$(VENV)/bin/python python/analyze.py results/$(RUN_ID)
+
+bench:
+	./scripts/benchmark.sh
+
+profile:
+	./scripts/profile.sh
 
 verify-python: $(VENV)/bin/python build
 	FXQ_EXPERIMENT_BIN=build/debug/fxq_experiment $(VENV)/bin/python -m pytest -q python/tests

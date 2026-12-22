@@ -31,12 +31,13 @@ private:
         SpotDecision spot;
         std::uint64_t forward_revision = 0;
         std::vector<ForwardSnapshot> forwards;
+        std::vector<ForwardMemo> memos;
     };
 
     bool handle(const Event& event, Timestamp now, std::vector<bool>& dirty);
+    void fill_diagnostics(std::vector<ProviderDiag>& out) const;
     bool reevaluate(PairIndex pair, Timestamp now);
-    std::vector<ProviderDiag> diagnostics() const;
-    void publish(Timestamp now, std::vector<ProviderDiag> diags);
+    void publish(Timestamp now);
 
     const Config& config_;
     SpotPolicy policy_;
@@ -47,6 +48,8 @@ private:
     RateBook rates_;
     std::vector<PairState> pairs_;
     std::vector<ProviderDiag> last_diags_;
+    std::vector<ProviderDiag> diags_;
+    std::vector<bool> dirty_;
     Timestamp last_publish_at_{};
     std::uint64_t revision_ = 0;
 };

@@ -1,5 +1,7 @@
 #include "fxquorum/telemetry/metrics.hpp"
 
+#include "fxquorum/telemetry/process.hpp"
+
 #include <cmath>
 #include <limits>
 #include <map>
@@ -11,12 +13,6 @@
 #include <prometheus/text_serializer.h>
 #include <sstream>
 
-#if defined(__APPLE__)
-#include <mach/mach.h>
-#endif
-#include <fstream>
-#include <sys/resource.h>
-
 namespace fxq {
 
 namespace {
@@ -27,8 +23,9 @@ using prometheus::Gauge;
 using prometheus::Histogram;
 
 const Histogram::BucketBoundaries& latency_buckets() {
-    static const Histogram::BucketBoundaries b{10e-6,  50e-6, 100e-6, 250e-6, 500e-6, 1e-3,
-                                               2.5e-3, 5e-3,  10e-3,  25e-3,  50e-3,  100e-3};
+    static const Histogram::BucketBoundaries b{1e-6,   2.5e-6, 5e-6,   10e-6, 25e-6,  50e-6,
+                                               100e-6, 250e-6, 500e-6, 1e-3,  2.5e-3, 5e-3,
+                                               10e-3,  25e-3,  50e-3,  100e-3};
     return b;
 }
 
@@ -46,52 +43,6 @@ std::size_t kind_index(std::string_view kind) {
 
 double seconds(Nanos d) {
     return std::chrono::duration<double>(d).count();
-}
-
-struct ProcessStats {
-    double resident_bytes = std::numeric_limits<double>::quiet_NaN();
-    double cpu_seconds = 0.0;
-    double threads = std::numeric_limits<double>::quiet_NaN();
-};
-
-ProcessStats process_stats() {
-    ProcessStats s;
-    rusage ru{};
-    if (getrusage(RUSAGE_SELF, &ru) == 0) {
-        s.cpu_seconds = static_cast<double>(ru.ru_utime.tv_sec + ru.ru_stime.tv_sec) +
-                        static_cast<double>(ru.ru_utime.tv_usec + ru.ru_stime.tv_usec) / 1e6;
-    }
-#if defined(__APPLE__)
-    mach_task_basic_info info{};
-    mach_msg_type_number_t count = MACH_TASK_BASIC_INFO_COUNT;
-    if (task_info(mach_task_self(), MACH_TASK_BASIC_INFO, reinterpret_cast<task_info_t>(&info),
-                  &count) == KERN_SUCCESS) {
-        s.resident_bytes = static_cast<double>(info.resident_size);
-    }
-    thread_act_array_t threads = nullptr;
-    mach_msg_type_number_t thread_count = 0;
-    if (task_threads(mach_task_self(), &threads, &thread_count) == KERN_SUCCESS) {
-        s.threads = thread_count;
-        for (mach_msg_type_number_t i = 0; i < thread_count; ++i) {
-            mach_port_deallocate(mach_task_self(), threads[i]);
-        }
-        vm_deallocate(mach_task_self(), reinterpret_cast<vm_address_t>(threads),
-                      thread_count * sizeof(thread_act_t));
-    }
-#else
-    std::ifstream status("/proc/self/status");
-    std::string key;
-    while (status >> key) {
-        if (key == "VmRSS:") {
-            double kb = 0;
-            status >> kb;
-            s.resident_bytes = kb * 1024.0;
-        } else if (key == "Threads:") {
-            status >> s.threads;
-        }
-    }
-#endif
-    return s;
 }
 
 }
@@ -126,6 +77,7 @@ struct Metrics::Impl {
     std::vector<std::array<std::array<std::array<Counter*, kReasonCount>, 3>, kSourceCount>>
         validation_cache;
     std::vector<std::array<std::array<Counter*, kReasonCount>, 3>> decision_cache;
+    std::vector<std::array<std::array<Counter*, 3>, 2>> publication_cache;
     std::vector<std::uint64_t> seen_spot_version;
     std::vector<std::uint64_t> seen_forward_revision;
 
@@ -231,6 +183,7 @@ struct Metrics::Impl {
         }
         validation_cache.resize(c.pairs.size());
         decision_cache.resize(c.pairs.size());
+        publication_cache.resize(c.pairs.size());
         seen_spot_version.assign(c.pairs.size(), 0);
         seen_forward_revision.assign(c.pairs.size(), 0);
         for (const auto& p : c.pairs) {
@@ -292,23 +245,23 @@ void Metrics::on_decision(PairIndex pair, const SpotDecision& d) {
 
 void Metrics::on_publish(const std::shared_ptr<const SnapshotBundle>& bundle) {
     auto& m = *impl_;
+    auto count = [&](PairIndex pair, std::size_t kind, Status status) {
+        auto& slot = m.publication_cache[pair][kind][static_cast<std::size_t>(status)];
+        if (!slot) {
+            slot = &m.publications.Add({{"pair", m.pair_name(pair)},
+                                        {"kind", kind == 0 ? "spot" : "forward"},
+                                        {"status", std::string(to_string(status))}});
+        }
+        slot->Increment();
+    };
     for (const auto& ps : bundle->pairs) {
-        const auto& name = m.pair_name(ps.pair);
         if (ps.version != m.seen_spot_version[ps.pair]) {
             m.seen_spot_version[ps.pair] = ps.version;
-            m.publications
-                .Add({{"pair", name},
-                      {"kind", "spot"},
-                      {"status", std::string(to_string(ps.spot.status))}})
-                .Increment();
+            count(ps.pair, 0, ps.spot.status);
         }
         if (ps.forward_revision != m.seen_forward_revision[ps.pair]) {
             m.seen_forward_revision[ps.pair] = ps.forward_revision;
-            m.publications
-                .Add({{"pair", name},
-                      {"kind", "forward"},
-                      {"status", std::string(to_string(ps.spot.status))}})
-                .Increment();
+            count(ps.pair, 1, ps.spot.status);
         }
     }
 }
@@ -410,6 +363,7 @@ std::string Metrics::scrape(const ScrapeInputs& in) {
     m.process.Add({{"kind", "resident_bytes"}}).Set(ps.resident_bytes);
     m.process.Add({{"kind", "cpu_seconds"}}).Set(ps.cpu_seconds);
     m.process.Add({{"kind", "threads"}}).Set(ps.threads);
+    m.process.Add({{"kind", "heap_in_use_bytes"}}).Set(ps.heap_in_use_bytes);
 
     std::ostringstream out;
     prometheus::TextSerializer().Serialize(out, m.registry->Collect());

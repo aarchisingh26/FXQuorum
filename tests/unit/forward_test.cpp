@@ -3,9 +3,11 @@
 #include "fxquorum/pricing/forward.hpp"
 #include "test_support.hpp"
 
+#include <array>
 #include <fstream>
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
+#include <random>
 
 using namespace fxq;
 using namespace fxq::test;
@@ -212,4 +214,27 @@ TEST_F(EngineForwardTest, ForwardExpiryIsEarlierOfSpotAndRates) {
     ASSERT_TRUE(f->available());
     EXPECT_EQ(f->valid_until, at_ms(150));
     EXPECT_LT(f->valid_until, eur().spot.valid_until);
+}
+
+TEST(ForwardMemo, ReturnsExactlyWhatPriceForwardReturns) {
+    ForwardMemo memo;
+    std::mt19937_64 rng(7);
+    std::uniform_int_distribution<int> pick(0, 3);
+    std::array<std::int64_t, 4> bids{108498, 108497, 108498, 1};
+    std::array<std::int64_t, 4> rates{2'500'000, 4'000'000, -50'000, 0};
+    std::uint64_t calls = 0;
+    for (int i = 0; i < 5'000; ++i) {
+        auto bid = bids[static_cast<std::size_t>(pick(rng))];
+        auto ask = bid + 4;
+        auto rb = rates[static_cast<std::size_t>(pick(rng) % 2)];
+        auto rq = rates[static_cast<std::size_t>(pick(rng))];
+        int days = std::array{7, 90, 90, 365}[static_cast<std::size_t>(pick(rng))];
+        auto expected = price_forward(bid, ask, rb, rq, days, 10);
+        auto got = memo.price(bid, ask, rb, rq, days, 10);
+        ASSERT_EQ(got, expected) << i;
+        ASSERT_EQ(memo.price(bid, ask, rb, rq, days, 10), expected);
+        calls += 2;
+    }
+    EXPECT_EQ(memo.hits() + memo.misses(), calls);
+    EXPECT_GE(memo.hits(), calls / 2);
 }

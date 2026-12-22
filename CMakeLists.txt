@@ -70,6 +70,7 @@ find_package(prometheus-cpp CONFIG REQUIRED)
 add_library(fxq_telemetry
     src/telemetry/metrics.cpp
     src/telemetry/audit.cpp
+    src/telemetry/process.cpp
 )
 target_link_libraries(fxq_telemetry PUBLIC fxq_api PRIVATE prometheus-cpp::core fxq_warnings)
 
@@ -92,6 +93,9 @@ target_link_libraries(fxq_simulator PRIVATE fxq_simulation fxq_warnings)
 
 add_executable(fxq_experiment apps/experiment/main.cpp)
 target_link_libraries(fxq_experiment PRIVATE fxq_research fxq_warnings)
+
+add_executable(fxq_loadtest apps/loadtest/main.cpp)
+target_link_libraries(fxq_loadtest PRIVATE fxq_telemetry fxq_warnings)
 
 add_executable(fxq_replay apps/replay/main.cpp)
 target_link_libraries(fxq_replay PRIVATE fxq_research fxq_warnings)
@@ -124,4 +128,15 @@ if(FXQ_BUILD_TESTS)
     target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     target_link_libraries(fxq_tests PRIVATE fxq_telemetry fxq_research fxq_warnings GTest::gtest_main)
     gtest_discover_tests(fxq_tests DISCOVERY_MODE PRE_TEST)
+endif()
+
+if(FXQ_BUILD_BENCH)
+    find_package(benchmark CONFIG REQUIRED)
+    add_executable(fxq_bench
+        benchmarks/alloc_counter.cpp
+        benchmarks/micro_bench.cpp
+        benchmarks/replay_bench.cpp
+    )
+    target_compile_definitions(fxq_bench PRIVATE FXQ_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_link_libraries(fxq_bench PRIVATE fxq_telemetry fxq_research fxq_warnings benchmark::benchmark_main)
 endif()

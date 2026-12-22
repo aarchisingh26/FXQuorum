@@ -1,6 +1,6 @@
 # results
 
-Generated experiment and benchmark artifacts land here. Everything except this file is ignored by git. `make experiment` regenerates `results/policy-comparison/`.
+Generated experiment and benchmark artifacts land here. Everything except this file is ignored by git. `make experiment` regenerates `results/policy-comparison/`; `make bench` and `make profile` write `results/bench/`.
 
 ```
 results/<run-id>/
@@ -19,3 +19,13 @@ results/<run-id>/
     truth.ndjson
     policy_samples.csv
 ```
+
+```
+results/bench/
+  environment.json              machine, compiler, flags, dependency versions, source sha256
+  microbench.json               Google Benchmark output, medians of repetitions, allocs/op and bytes/op
+  loadtest.json                 live sweep: offered vs achieved, refusals, exact and histogram percentiles
+  loadtest-sustained.json       long run at one rate with heap and RSS every 5 s
+  profile-*.txt                 sampled call trees
+```
+
