@@ -17,6 +17,7 @@ public:
     void apply(const Event& event, Timestamp now);
 
     const ProviderTracker& tracker() const { return tracker_; }
+    const RateBook& rates() const { return rates_; }
     const Config& config() const { return config_; }
     SpotPolicy policy() const { return policy_; }
     std::uint64_t revision() const { return revision_; }
@@ -26,6 +27,8 @@ private:
         std::uint64_t version = 0;
         Timestamp evaluated_at{};
         SpotDecision spot;
+        std::uint64_t forward_revision = 0;
+        std::vector<ForwardSnapshot> forwards;
     };
 
     bool handle(const Event& event, Timestamp now, std::vector<bool>& dirty);
@@ -39,6 +42,7 @@ private:
     SnapshotStore& store_;
     EngineObserver* observer_;
     ProviderTracker tracker_;
+    RateBook rates_;
     std::vector<PairState> pairs_;
     std::vector<ProviderDiag> last_diags_;
     std::uint64_t revision_ = 0;

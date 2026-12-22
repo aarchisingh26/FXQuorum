@@ -41,6 +41,7 @@ add_library(fxq_core
     src/clock/clock.cpp
     src/clock/time_format.cpp
     src/pricing/decimal.cpp
+    src/pricing/forward.cpp
     src/domain/reason.cpp
     src/domain/events.cpp
     src/feed/decoder.cpp
@@ -74,6 +75,7 @@ if(FXQ_BUILD_TESTS)
         tests/unit/quorum_test.cpp
         tests/unit/engine_test.cpp
         tests/unit/runner_test.cpp
+        tests/unit/forward_test.cpp
     )
     target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     target_link_libraries(fxq_tests PRIVATE fxq_core fxq_warnings GTest::gtest_main)

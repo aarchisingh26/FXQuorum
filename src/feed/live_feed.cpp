@@ -37,6 +37,7 @@ void LiveFeeds::start() {
     for (SourceIndex s = 0; s < kSourceCount; ++s) {
         threads_.emplace_back([this, s](const std::stop_token& stop) { run_source(s, stop); });
     }
+    threads_.emplace_back([this](const std::stop_token& stop) { run_rates(stop); });
 }
 
 void LiveFeeds::stop() {
@@ -75,6 +76,40 @@ std::string LiveFeeds::make_frame(SourceIndex source, PairIndex pair, const std:
                          {"bid", format_decimal(mid - half_spread, pc.decimals)},
                          {"ask", format_decimal(mid + half_spread, pc.decimals)}};
     return frame.dump();
+}
+
+void LiveFeeds::run_rates(const std::stop_token& stop) {
+    std::uint64_t version = 0;
+    std::mutex m;
+    std::condition_variable_any cv;
+    while (!stop.stop_requested()) {
+        if (!rates_frozen_.load(std::memory_order_relaxed)) {
+            Timestamp now = clock_.now();
+            nlohmann::json frame{{"type", "rate_snapshot"},
+                                 {"schema_version", 1},
+                                 {"version", ++version},
+                                 {"as_of", format_utc(now)},
+                                 {"rates", nlohmann::json::object()}};
+            std::vector<std::string> ccys;
+            for (const auto& p : config_.pairs) {
+                ccys.push_back(p.base);
+                ccys.push_back(p.quote);
+            }
+            for (const auto& ccy : ccys) {
+                std::string r = ccy == "EUR"   ? "0.0250"
+                                : ccy == "USD" ? "0.0400"
+                                : ccy == "CAD" ? "0.0300"
+                                : ccy == "JPY" ? "0.0050"
+                                               : "0.0200";
+                frame["rates"][ccy] = r;
+            }
+            auto decoded = decode_rate_snapshot(frame.dump(), clock_.now(), config_);
+            std::visit([&](auto& e) { runner_.submit_for(std::move(e), Millis{100}, stop); },
+                       decoded);
+        }
+        std::unique_lock lock(m);
+        cv.wait_for(lock, stop, config_.simulation.rate_refresh, [] { return false; });
+    }
 }
 
 void LiveFeeds::run_source(SourceIndex source, const std::stop_token& stop) {

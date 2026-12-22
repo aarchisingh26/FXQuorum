@@ -7,7 +7,7 @@ namespace fxq {
 Engine::Engine(const Config& config, SpotPolicy policy, std::string instance_id,
                SnapshotStore& store, EngineObserver* observer)
     : config_(config), policy_(policy), instance_id_(std::move(instance_id)), store_(store),
-      observer_(observer), tracker_(config), pairs_(config.pairs.size()) {
+      observer_(observer), tracker_(config), rates_(config.engine), pairs_(config.pairs.size()) {
     for (PairIndex p = 0; p < pairs_.size(); ++p) {
         pairs_[p].spot =
             evaluate_spot(policy_, collect_candidates(tracker_, p, Timestamp{}), config_.pairs[p]);
@@ -64,8 +64,8 @@ bool Engine::handle(const Event& event, Timestamp now, std::vector<bool>& dirty)
                 dirty[e.pair] = r.outcome != Outcome::Ignored;
                 return false;
             },
-            [&](const RateReceived&) { return false; },
-            [&](const RateRejected&) { return false; },
+            [&](const RateReceived& e) { return rates_.on_snapshot(e); },
+            [&](const RateRejected& e) { return rates_.on_rejected(e); },
             [&](const ExpiryTick&) {
                 dirty.assign(dirty.size(), true);
                 return false;
@@ -81,17 +81,30 @@ bool Engine::reevaluate(PairIndex pair, Timestamp now) {
     if (observer_) {
         observer_->on_decision(pair, decision);
     }
-    if (decision == ps.spot) {
-        return false;
+    bool spot_changed = decision != ps.spot;
+    if (spot_changed) {
+        Status previous = ps.spot.status;
+        ps.spot = std::move(decision);
+        ps.evaluated_at = now;
+        ++ps.version;
+        if (observer_ && previous != ps.spot.status) {
+            observer_->on_transition(pair, previous,
+                                     PairSnapshot{pair, ps.version, now, ps.spot, 0, {}});
+        }
     }
-    Status previous = ps.spot.status;
-    ps.spot = std::move(decision);
-    ps.evaluated_at = now;
-    ++ps.version;
-    if (observer_ && previous != ps.spot.status) {
-        observer_->on_transition(pair, previous, PairSnapshot{pair, ps.version, now, ps.spot});
+
+    std::vector<ForwardSnapshot> forwards;
+    forwards.reserve(config_.pricing.tenors_days.size());
+    for (int days : config_.pricing.tenors_days) {
+        forwards.push_back(
+            build_forward(config_.pairs[pair], ps.spot, ps.version, rates_, days, now));
     }
-    return true;
+    bool forwards_changed = forwards != ps.forwards;
+    if (forwards_changed) {
+        ps.forwards = std::move(forwards);
+        ++ps.forward_revision;
+    }
+    return spot_changed || forwards_changed;
 }
 
 std::vector<ProviderDiag> Engine::diagnostics() const {
@@ -128,8 +141,11 @@ void Engine::publish(Timestamp now, std::vector<ProviderDiag> diags) {
     bundle->published_at = now;
     bundle->pairs.reserve(pairs_.size());
     for (PairIndex p = 0; p < pairs_.size(); ++p) {
-        bundle->pairs.push_back({p, pairs_[p].version, pairs_[p].evaluated_at, pairs_[p].spot});
+        const auto& ps = pairs_[p];
+        bundle->pairs.push_back(
+            {p, ps.version, ps.evaluated_at, ps.spot, ps.forward_revision, ps.forwards});
     }
+    bundle->rates = rates_.state();
     last_diags_ = diags;
     bundle->providers = std::move(diags);
     std::shared_ptr<const SnapshotBundle> frozen = std::move(bundle);

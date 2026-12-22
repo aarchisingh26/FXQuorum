@@ -24,7 +24,7 @@ JOBS ?= $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
 SOURCES := $(shell find apps include src tests benchmarks -name '*.cpp' -o -name '*.hpp' 2>/dev/null)
 TIDY_SOURCES := $(shell find apps src -name '*.cpp' 2>/dev/null)
 
-.PHONY: help configure build release test fmt fmt-check lint sanitize race run demo integration \
+.PHONY: golden help configure build release test fmt fmt-check lint sanitize race run demo integration \
         replay experiment bench profile verify-python acceptance clean
 
 help:
@@ -37,6 +37,8 @@ help:
 	@echo "  lint           clang-tidy over owned sources"
 	@echo "  sanitize       build and test with ASan + UBSan"
 	@echo "  race           build and test with TSan"
+	@echo "  verify-python  oracle unit tests and golden fixture check"
+	@echo "  golden         regenerate tests/golden/forwards.json from the oracle"
 	@echo "  clean          remove build directories"
 
 build/debug/build.ninja:
@@ -75,6 +77,18 @@ race:
 
 run: build
 	./build/debug/fxquorum --config $(CONFIG)
+
+$(VENV)/bin/python: python/requirements.txt
+	$(PYTHON) -m venv $(VENV)
+	$(VENV)/bin/pip install -q -r python/requirements.txt
+	touch $(VENV)/bin/python
+
+verify-python: $(VENV)/bin/python
+	$(VENV)/bin/python -m pytest -q python/tests
+	$(VENV)/bin/python python/fx_oracle.py --check tests/golden/forwards.json
+
+golden: $(VENV)/bin/python
+	$(VENV)/bin/python python/fx_oracle.py --write tests/golden/forwards.json
 
 clean:
 	rm -rf build

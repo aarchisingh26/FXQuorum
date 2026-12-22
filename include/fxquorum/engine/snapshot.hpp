@@ -1,5 +1,6 @@
 #pragma once
 
+#include "fxquorum/pricing/forward.hpp"
 #include "fxquorum/quorum/policy.hpp"
 
 #include <memory>
@@ -14,6 +15,17 @@ struct PairSnapshot {
     std::uint64_t version = 0;
     Timestamp evaluated_at{};
     SpotDecision spot;
+    std::uint64_t forward_revision = 0;
+    std::vector<ForwardSnapshot> forwards;
+
+    const ForwardSnapshot* forward(int days) const {
+        for (const auto& f : forwards) {
+            if (f.days == days) {
+                return &f;
+            }
+        }
+        return nullptr;
+    }
 };
 
 struct ProviderDiag {
@@ -41,6 +53,7 @@ struct SnapshotBundle {
     Timestamp published_at{};
     std::vector<PairSnapshot> pairs;
     std::vector<ProviderDiag> providers;
+    RateBookState rates;
 };
 
 class SnapshotStore {

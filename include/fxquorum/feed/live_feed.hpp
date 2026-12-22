@@ -26,6 +26,7 @@ public:
 
     void set_frozen(SourceIndex source, bool frozen);
     void set_connected(SourceIndex source, bool connected);
+    void set_rates_frozen(bool frozen) { rates_frozen_.store(frozen, std::memory_order_relaxed); }
 
     std::uint64_t adapter_rejects() const {
         return adapter_rejects_.load(std::memory_order_relaxed);
@@ -38,6 +39,7 @@ private:
     };
 
     void run_source(SourceIndex source, const std::stop_token& stop);
+    void run_rates(const std::stop_token& stop);
     std::string make_frame(SourceIndex source, PairIndex pair, const std::string& session,
                            std::uint64_t sequence, Timestamp now, std::mt19937_64& rng) const;
 
@@ -48,6 +50,7 @@ private:
     Timestamp origin_;
     std::array<Control, kSourceCount> controls_;
     std::atomic<std::uint64_t> adapter_rejects_{0};
+    std::atomic<bool> rates_frozen_{false};
     std::vector<std::jthread> threads_;
 };
 

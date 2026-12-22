@@ -4,6 +4,7 @@
 #include "fxquorum/engine/runner.hpp"
 #include "fxquorum/feed/live_feed.hpp"
 #include "fxquorum/pricing/decimal.hpp"
+#include "fxquorum/pricing/forward.hpp"
 
 #include <csignal>
 #include <iostream>
@@ -81,6 +82,11 @@ std::string summary_line(const fxq::Config& config, const fxq::PairSnapshot& ps)
             out << (i ? "," : "") << config.engine.sources[ps.spot.contributors[i].source];
         }
         out << "]";
+        if (const auto* f = ps.forward(90); f && f->price) {
+            out << " fwd90=" << fxq::format_decimal(f->price->mid, pc.decimals) << " ("
+                << fxq::format_decimal(f->price->points_milli_pips, fxq::kPointsDecimals)
+                << " pips)";
+        }
     } else {
         out << " " << fxq::to_string(ps.spot.reason);
     }

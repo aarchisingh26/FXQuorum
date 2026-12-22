@@ -1,0 +1,3521 @@
+{
+ "model": "simple_cip_act365f_v1",
+ "rounding": {
+  "bid": "floor",
+  "ask": "ceiling",
+  "mid": "half_away_from_zero",
+  "points": "half_away_from_zero_3dp"
+ },
+ "cases": [
+  {
+   "id": 0,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 7,
+   "expected": {
+    "bid": "1.08529",
+    "ask": "1.08534",
+    "mid": "1.08531",
+    "forward_points_pips": "3.120"
+   }
+  },
+  {
+   "id": 1,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 30,
+   "expected": {
+    "bid": "1.08631",
+    "ask": "1.08636",
+    "mid": "1.08633",
+    "forward_points_pips": "13.349"
+   }
+  },
+  {
+   "id": 2,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 90,
+   "expected": {
+    "bid": "1.08896",
+    "ask": "1.08901",
+    "mid": "1.08899",
+    "forward_points_pips": "39.884"
+   }
+  },
+  {
+   "id": 3,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 365,
+   "expected": {
+    "bid": "1.10085",
+    "ask": "1.10090",
+    "mid": "1.10088",
+    "forward_points_pips": "158.780"
+   }
+  },
+  {
+   "id": 4,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08501",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 7,
+   "expected": {
+    "bid": "1.08529",
+    "ask": "1.08533",
+    "mid": "1.08531",
+    "forward_points_pips": "3.120"
+   }
+  },
+  {
+   "id": 5,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08501",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 30,
+   "expected": {
+    "bid": "1.08631",
+    "ask": "1.08635",
+    "mid": "1.08633",
+    "forward_points_pips": "13.349"
+   }
+  },
+  {
+   "id": 6,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08501",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 90,
+   "expected": {
+    "bid": "1.08896",
+    "ask": "1.08900",
+    "mid": "1.08898",
+    "forward_points_pips": "39.884"
+   }
+  },
+  {
+   "id": 7,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08501",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 365,
+   "expected": {
+    "bid": "1.10085",
+    "ask": "1.10089",
+    "mid": "1.10087",
+    "forward_points_pips": "158.780"
+   }
+  },
+  {
+   "id": 8,
+   "pair": "EUR/USD",
+   "spot_bid": "0.99999",
+   "spot_ask": "1.00001",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 7,
+   "expected": {
+    "bid": "1.00027",
+    "ask": "1.00030",
+    "mid": "1.00029",
+    "forward_points_pips": "2.875"
+   }
+  },
+  {
+   "id": 9,
+   "pair": "EUR/USD",
+   "spot_bid": "0.99999",
+   "spot_ask": "1.00001",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 30,
+   "expected": {
+    "bid": "1.00122",
+    "ask": "1.00125",
+    "mid": "1.00123",
+    "forward_points_pips": "12.303"
+   }
+  },
+  {
+   "id": 10,
+   "pair": "EUR/USD",
+   "spot_bid": "0.99999",
+   "spot_ask": "1.00001",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 90,
+   "expected": {
+    "bid": "1.00366",
+    "ask": "1.00369",
+    "mid": "1.00368",
+    "forward_points_pips": "36.760"
+   }
+  },
+  {
+   "id": 11,
+   "pair": "EUR/USD",
+   "spot_bid": "0.99999",
+   "spot_ask": "1.00001",
+   "rate_base": "0.0250",
+   "rate_quote": "0.0400",
+   "days": 365,
+   "expected": {
+    "bid": "1.01462",
+    "ask": "1.01465",
+    "mid": "1.01463",
+    "forward_points_pips": "146.341"
+   }
+  },
+  {
+   "id": 12,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34998",
+   "spot_ask": "1.35002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 7,
+   "expected": {
+    "bid": "1.34972",
+    "ask": "1.34977",
+    "mid": "1.34974",
+    "forward_points_pips": "-2.587"
+   }
+  },
+  {
+   "id": 13,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34998",
+   "spot_ask": "1.35002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 30,
+   "expected": {
+    "bid": "1.34887",
+    "ask": "1.34892",
+    "mid": "1.34889",
+    "forward_points_pips": "-11.060"
+   }
+  },
+  {
+   "id": 14,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34998",
+   "spot_ask": "1.35002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 90,
+   "expected": {
+    "bid": "1.34668",
+    "ask": "1.34673",
+    "mid": "1.34670",
+    "forward_points_pips": "-32.963"
+   }
+  },
+  {
+   "id": 15,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34998",
+   "spot_ask": "1.35002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 365,
+   "expected": {
+    "bid": "1.33699",
+    "ask": "1.33704",
+    "mid": "1.33702",
+    "forward_points_pips": "-129.808"
+   }
+  },
+  {
+   "id": 16,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36110",
+   "spot_ask": "1.36117",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 7,
+   "expected": {
+    "bid": "1.36083",
+    "ask": "1.36091",
+    "mid": "1.36087",
+    "forward_points_pips": "-2.608"
+   }
+  },
+  {
+   "id": 17,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36110",
+   "spot_ask": "1.36117",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 30,
+   "expected": {
+    "bid": "1.35998",
+    "ask": "1.36006",
+    "mid": "1.36002",
+    "forward_points_pips": "-11.151"
+   }
+  },
+  {
+   "id": 18,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36110",
+   "spot_ask": "1.36117",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 90,
+   "expected": {
+    "bid": "1.35777",
+    "ask": "1.35785",
+    "mid": "1.35781",
+    "forward_points_pips": "-33.234"
+   }
+  },
+  {
+   "id": 19,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36110",
+   "spot_ask": "1.36117",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0300",
+   "days": 365,
+   "expected": {
+    "bid": "1.34801",
+    "ask": "1.34809",
+    "mid": "1.34805",
+    "forward_points_pips": "-130.878"
+   }
+  },
+  {
+   "id": 20,
+   "pair": "USD/JPY",
+   "spot_bid": "149.998",
+   "spot_ask": "150.002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 7,
+   "expected": {
+    "bid": "149.897",
+    "ask": "149.902",
+    "mid": "149.899",
+    "forward_points_pips": "-10.061"
+   }
+  },
+  {
+   "id": 21,
+   "pair": "USD/JPY",
+   "spot_bid": "149.998",
+   "spot_ask": "150.002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 30,
+   "expected": {
+    "bid": "149.567",
+    "ask": "149.572",
+    "mid": "149.570",
+    "forward_points_pips": "-43.009"
+   }
+  },
+  {
+   "id": 22,
+   "pair": "USD/JPY",
+   "spot_bid": "149.998",
+   "spot_ask": "150.002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 90,
+   "expected": {
+    "bid": "148.716",
+    "ask": "148.721",
+    "mid": "148.718",
+    "forward_points_pips": "-128.188"
+   }
+  },
+  {
+   "id": 23,
+   "pair": "USD/JPY",
+   "spot_bid": "149.998",
+   "spot_ask": "150.002",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 365,
+   "expected": {
+    "bid": "144.949",
+    "ask": "144.954",
+    "mid": "144.952",
+    "forward_points_pips": "-504.808"
+   }
+  },
+  {
+   "id": 24,
+   "pair": "USD/JPY",
+   "spot_bid": "150.001",
+   "spot_ask": "150.004",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 7,
+   "expected": {
+    "bid": "149.900",
+    "ask": "149.904",
+    "mid": "149.902",
+    "forward_points_pips": "-10.061"
+   }
+  },
+  {
+   "id": 25,
+   "pair": "USD/JPY",
+   "spot_bid": "150.001",
+   "spot_ask": "150.004",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 30,
+   "expected": {
+    "bid": "149.570",
+    "ask": "149.574",
+    "mid": "149.572",
+    "forward_points_pips": "-43.010"
+   }
+  },
+  {
+   "id": 26,
+   "pair": "USD/JPY",
+   "spot_bid": "150.001",
+   "spot_ask": "150.004",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 90,
+   "expected": {
+    "bid": "148.719",
+    "ask": "148.723",
+    "mid": "148.721",
+    "forward_points_pips": "-128.190"
+   }
+  },
+  {
+   "id": 27,
+   "pair": "USD/JPY",
+   "spot_bid": "150.001",
+   "spot_ask": "150.004",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0050",
+   "days": 365,
+   "expected": {
+    "bid": "144.952",
+    "ask": "144.956",
+    "mid": "144.954",
+    "forward_points_pips": "-504.816"
+   }
+  },
+  {
+   "id": 28,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "0.0300",
+   "rate_quote": "0.0300",
+   "days": 90,
+   "expected": {
+    "bid": "1.08498",
+    "ask": "1.08502",
+    "mid": "1.08500",
+    "forward_points_pips": "0.000"
+   }
+  },
+  {
+   "id": 29,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "-0.0050",
+   "rate_quote": "0.0400",
+   "days": 90,
+   "expected": {
+    "bid": "1.09703",
+    "ask": "1.09708",
+    "mid": "1.09705",
+    "forward_points_pips": "120.539"
+   }
+  },
+  {
+   "id": 30,
+   "pair": "USD/JPY",
+   "spot_bid": "149.998",
+   "spot_ask": "150.002",
+   "rate_base": "0.0525",
+   "rate_quote": "-0.0010",
+   "days": 365,
+   "expected": {
+    "bid": "142.373",
+    "ask": "142.378",
+    "mid": "142.375",
+    "forward_points_pips": "-762.470"
+   }
+  },
+  {
+   "id": 31,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34998",
+   "spot_ask": "1.35002",
+   "rate_base": "-0.50",
+   "rate_quote": "1.00",
+   "days": 365,
+   "expected": {
+    "bid": "5.39992",
+    "ask": "5.40008",
+    "mid": "5.40000",
+    "forward_points_pips": "40500.000"
+   }
+  },
+  {
+   "id": 32,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "0.0400",
+   "rate_quote": "0.0250",
+   "days": 1,
+   "expected": {
+    "bid": "1.08493",
+    "ask": "1.08498",
+    "mid": "1.08496",
+    "forward_points_pips": "-0.446"
+   }
+  },
+  {
+   "id": 33,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08498",
+   "spot_ask": "1.08502",
+   "rate_base": "0.00000001",
+   "rate_quote": "0.00000002",
+   "days": 1,
+   "expected": {
+    "bid": "1.08498",
+    "ask": "1.08503",
+    "mid": "1.08500",
+    "forward_points_pips": "0.000"
+   }
+  },
+  {
+   "id": 34,
+   "pair": "EUR/USD",
+   "spot_bid": "1.03674",
+   "spot_ask": "1.03692",
+   "rate_base": "0.00746196",
+   "rate_quote": "-0.00158900",
+   "days": 197,
+   "expected": {
+    "bid": "1.03169",
+    "ask": "1.03188",
+    "mid": "1.03179",
+    "forward_points_pips": "-50.446"
+   }
+  },
+  {
+   "id": 35,
+   "pair": "USD/JPY",
+   "spot_bid": "145.348",
+   "spot_ask": "145.358",
+   "rate_base": "-0.00392442",
+   "rate_quote": "0.03440643",
+   "days": 143,
+   "expected": {
+    "bid": "147.534",
+    "ask": "147.545",
+    "mid": "147.539",
+    "forward_points_pips": "218.617"
+   }
+  },
+  {
+   "id": 36,
+   "pair": "USD/JPY",
+   "spot_bid": "147.255",
+   "spot_ask": "147.272",
+   "rate_base": "0.04618361",
+   "rate_quote": "0.02719694",
+   "days": 138,
+   "expected": {
+    "bid": "146.216",
+    "ask": "146.233",
+    "mid": "146.225",
+    "forward_points_pips": "-103.899"
+   }
+  },
+  {
+   "id": 37,
+   "pair": "USD/CAD",
+   "spot_bid": "1.38820",
+   "spot_ask": "1.38840",
+   "rate_base": "0.01599652",
+   "rate_quote": "0.00023660",
+   "days": 99,
+   "expected": {
+    "bid": "1.38229",
+    "ask": "1.38250",
+    "mid": "1.38239",
+    "forward_points_pips": "-59.088"
+   }
+  },
+  {
+   "id": 38,
+   "pair": "USD/JPY",
+   "spot_bid": "148.015",
+   "spot_ask": "148.056",
+   "rate_base": "0.04468917",
+   "rate_quote": "0.04714481",
+   "days": 344,
+   "expected": {
+    "bid": "148.343",
+    "ask": "148.385",
+    "mid": "148.364",
+    "forward_points_pips": "32.876"
+   }
+  },
+  {
+   "id": 39,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37086",
+   "spot_ask": "1.37122",
+   "rate_base": "0.06643080",
+   "rate_quote": "-0.00075937",
+   "days": 309,
+   "expected": {
+    "bid": "1.29703",
+    "ask": "1.29738",
+    "mid": "1.29721",
+    "forward_points_pips": "-738.345"
+   }
+  },
+  {
+   "id": 40,
+   "pair": "USD/JPY",
+   "spot_bid": "151.481",
+   "spot_ask": "151.507",
+   "rate_base": "-0.00901483",
+   "rate_quote": "0.05868662",
+   "days": 170,
+   "expected": {
+    "bid": "156.277",
+    "ask": "156.305",
+    "mid": "156.291",
+    "forward_points_pips": "479.708"
+   }
+  },
+  {
+   "id": 41,
+   "pair": "USD/CAD",
+   "spot_bid": "1.39876",
+   "spot_ask": "1.39886",
+   "rate_base": "0.04720017",
+   "rate_quote": "0.01175551",
+   "days": 17,
+   "expected": {
+    "bid": "1.39645",
+    "ask": "1.39656",
+    "mid": "1.39651",
+    "forward_points_pips": "-23.042"
+   }
+  },
+  {
+   "id": 42,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05674",
+   "spot_ask": "1.05694",
+   "rate_base": "0.02548166",
+   "rate_quote": "0.03225404",
+   "days": 200,
+   "expected": {
+    "bid": "1.06060",
+    "ask": "1.06081",
+    "mid": "1.06071",
+    "forward_points_pips": "38.678"
+   }
+  },
+  {
+   "id": 43,
+   "pair": "USD/JPY",
+   "spot_bid": "147.846",
+   "spot_ask": "147.886",
+   "rate_base": "0.05772691",
+   "rate_quote": "0.00228293",
+   "days": 199,
+   "expected": {
+    "bid": "143.513",
+    "ask": "143.553",
+    "mid": "143.533",
+    "forward_points_pips": "-433.336"
+   }
+  },
+  {
+   "id": 44,
+   "pair": "EUR/USD",
+   "spot_bid": "1.09034",
+   "spot_ask": "1.09052",
+   "rate_base": "0.06932936",
+   "rate_quote": "-0.00422512",
+   "days": 81,
+   "expected": {
+    "bid": "1.07281",
+    "ask": "1.07299",
+    "mid": "1.07290",
+    "forward_points_pips": "-175.294"
+   }
+  },
+  {
+   "id": 45,
+   "pair": "USD/JPY",
+   "spot_bid": "153.292",
+   "spot_ask": "153.331",
+   "rate_base": "0.07120981",
+   "rate_quote": "0.06841333",
+   "days": 171,
+   "expected": {
+    "bid": "153.097",
+    "ask": "153.137",
+    "mid": "153.117",
+    "forward_points_pips": "-19.437"
+   }
+  },
+  {
+   "id": 46,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11220",
+   "spot_ask": "1.11227",
+   "rate_base": "0.07424909",
+   "rate_quote": "0.04176329",
+   "days": 56,
+   "expected": {
+    "bid": "1.10671",
+    "ask": "1.10679",
+    "mid": "1.10675",
+    "forward_points_pips": "-54.811"
+   }
+  },
+  {
+   "id": 47,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30884",
+   "spot_ask": "1.30897",
+   "rate_base": "0.01505114",
+   "rate_quote": "0.04684029",
+   "days": 224,
+   "expected": {
+    "bid": "1.33414",
+    "ask": "1.33428",
+    "mid": "1.33421",
+    "forward_points_pips": "253.017"
+   }
+  },
+  {
+   "id": 48,
+   "pair": "USD/JPY",
+   "spot_bid": "151.925",
+   "spot_ask": "151.937",
+   "rate_base": "0.05340656",
+   "rate_quote": "0.07620235",
+   "days": 43,
+   "expected": {
+    "bid": "152.330",
+    "ask": "152.343",
+    "mid": "152.336",
+    "forward_points_pips": "40.546"
+   }
+  },
+  {
+   "id": 49,
+   "pair": "USD/JPY",
+   "spot_bid": "150.124",
+   "spot_ask": "150.129",
+   "rate_base": "0.02853470",
+   "rate_quote": "0.04039922",
+   "days": 112,
+   "expected": {
+    "bid": "150.665",
+    "ask": "150.671",
+    "mid": "150.668",
+    "forward_points_pips": "54.181"
+   }
+  },
+  {
+   "id": 50,
+   "pair": "USD/JPY",
+   "spot_bid": "148.615",
+   "spot_ask": "148.633",
+   "rate_base": "0.04671435",
+   "rate_quote": "0.06064398",
+   "days": 209,
+   "expected": {
+    "bid": "149.769",
+    "ask": "149.788",
+    "mid": "149.779",
+    "forward_points_pips": "115.456"
+   }
+  },
+  {
+   "id": 51,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37815",
+   "spot_ask": "1.37832",
+   "rate_base": "-0.00439131",
+   "rate_quote": "0.05834375",
+   "days": 195,
+   "expected": {
+    "bid": "1.42444",
+    "ask": "1.42463",
+    "mid": "1.42454",
+    "forward_points_pips": "463.015"
+   }
+  },
+  {
+   "id": 52,
+   "pair": "USD/JPY",
+   "spot_bid": "154.384",
+   "spot_ask": "154.385",
+   "rate_base": "-0.00280968",
+   "rate_quote": "0.01773095",
+   "days": 13,
+   "expected": {
+    "bid": "154.496",
+    "ask": "154.498",
+    "mid": "154.497",
+    "forward_points_pips": "11.296"
+   }
+  },
+  {
+   "id": 53,
+   "pair": "USD/JPY",
+   "spot_bid": "150.053",
+   "spot_ask": "150.076",
+   "rate_base": "0.06860151",
+   "rate_quote": "0.01177217",
+   "days": 28,
+   "expected": {
+    "bid": "149.402",
+    "ask": "149.426",
+    "mid": "149.414",
+    "forward_points_pips": "-65.078"
+   }
+  },
+  {
+   "id": 54,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34417",
+   "spot_ask": "1.34431",
+   "rate_base": "0.06209801",
+   "rate_quote": "0.00123619",
+   "days": 125,
+   "expected": {
+    "bid": "1.31673",
+    "ask": "1.31688",
+    "mid": "1.31681",
+    "forward_points_pips": "-274.347"
+   }
+  },
+  {
+   "id": 55,
+   "pair": "USD/JPY",
+   "spot_bid": "149.373",
+   "spot_ask": "149.396",
+   "rate_base": "-0.00902429",
+   "rate_quote": "0.02337739",
+   "days": 36,
+   "expected": {
+    "bid": "149.850",
+    "ask": "149.874",
+    "mid": "149.862",
+    "forward_points_pips": "47.783"
+   }
+  },
+  {
+   "id": 56,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05016",
+   "spot_ask": "1.05020",
+   "rate_base": "-0.00400031",
+   "rate_quote": "0.07921280",
+   "days": 197,
+   "expected": {
+    "bid": "1.09742",
+    "ask": "1.09747",
+    "mid": "1.09745",
+    "forward_points_pips": "472.680"
+   }
+  },
+  {
+   "id": 57,
+   "pair": "EUR/USD",
+   "spot_bid": "1.06331",
+   "spot_ask": "1.06363",
+   "rate_base": "0.04669903",
+   "rate_quote": "0.04719268",
+   "days": 145,
+   "expected": {
+    "bid": "1.06351",
+    "ask": "1.06384",
+    "mid": "1.06367",
+    "forward_points_pips": "2.048"
+   }
+  },
+  {
+   "id": 58,
+   "pair": "USD/JPY",
+   "spot_bid": "148.137",
+   "spot_ask": "148.141",
+   "rate_base": "0.06120335",
+   "rate_quote": "0.04052832",
+   "days": 105,
+   "expected": {
+    "bid": "147.271",
+    "ask": "147.276",
+    "mid": "147.273",
+    "forward_points_pips": "-86.583"
+   }
+  },
+  {
+   "id": 59,
+   "pair": "USD/JPY",
+   "spot_bid": "153.013",
+   "spot_ask": "153.013",
+   "rate_base": "0.07169875",
+   "rate_quote": "0.06990937",
+   "days": 278,
+   "expected": {
+    "bid": "152.815",
+    "ask": "152.816",
+    "mid": "152.815",
+    "forward_points_pips": "-19.774"
+   }
+  },
+  {
+   "id": 60,
+   "pair": "USD/JPY",
+   "spot_bid": "150.626",
+   "spot_ask": "150.664",
+   "rate_base": "0.00814681",
+   "rate_quote": "0.03394791",
+   "days": 194,
+   "expected": {
+    "bid": "152.682",
+    "ask": "152.722",
+    "mid": "152.702",
+    "forward_points_pips": "205.696"
+   }
+  },
+  {
+   "id": 61,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11488",
+   "spot_ask": "1.11503",
+   "rate_base": "0.04549995",
+   "rate_quote": "-0.00785257",
+   "days": 258,
+   "expected": {
+    "bid": "1.07414",
+    "ask": "1.07430",
+    "mid": "1.07422",
+    "forward_points_pips": "-407.372"
+   }
+  },
+  {
+   "id": 62,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33315",
+   "spot_ask": "1.33320",
+   "rate_base": "0.00499968",
+   "rate_quote": "0.04865770",
+   "days": 363,
+   "expected": {
+    "bid": "1.39074",
+    "ask": "1.39080",
+    "mid": "1.39077",
+    "forward_points_pips": "575.985"
+   }
+  },
+  {
+   "id": 63,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30404",
+   "spot_ask": "1.30434",
+   "rate_base": "0.04991309",
+   "rate_quote": "0.01431507",
+   "days": 44,
+   "expected": {
+    "bid": "1.29847",
+    "ask": "1.29878",
+    "mid": "1.29863",
+    "forward_points_pips": "-55.632"
+   }
+  },
+  {
+   "id": 64,
+   "pair": "EUR/USD",
+   "spot_bid": "1.13311",
+   "spot_ask": "1.13330",
+   "rate_base": "0.02557536",
+   "rate_quote": "0.00991753",
+   "days": 171,
+   "expected": {
+    "bid": "1.12489",
+    "ask": "1.12509",
+    "mid": "1.12499",
+    "forward_points_pips": "-82.143"
+   }
+  },
+  {
+   "id": 65,
+   "pair": "USD/CAD",
+   "spot_bid": "1.38784",
+   "spot_ask": "1.38812",
+   "rate_base": "0.05136314",
+   "rate_quote": "0.05084774",
+   "days": 329,
+   "expected": {
+    "bid": "1.38722",
+    "ask": "1.38751",
+    "mid": "1.38736",
+    "forward_points_pips": "-6.163"
+   }
+  },
+  {
+   "id": 66,
+   "pair": "USD/JPY",
+   "spot_bid": "145.679",
+   "spot_ask": "145.696",
+   "rate_base": "-0.00587482",
+   "rate_quote": "0.03422748",
+   "days": 228,
+   "expected": {
+    "bid": "149.341",
+    "ask": "149.360",
+    "mid": "149.350",
+    "forward_points_pips": "366.294"
+   }
+  },
+  {
+   "id": 67,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11381",
+   "spot_ask": "1.11406",
+   "rate_base": "0.02438165",
+   "rate_quote": "0.04935617",
+   "days": 28,
+   "expected": {
+    "bid": "1.11593",
+    "ask": "1.11620",
+    "mid": "1.11607",
+    "forward_points_pips": "21.302"
+   }
+  },
+  {
+   "id": 68,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33151",
+   "spot_ask": "1.33176",
+   "rate_base": "0.07690707",
+   "rate_quote": "0.03132592",
+   "days": 18,
+   "expected": {
+    "bid": "1.32852",
+    "ask": "1.32878",
+    "mid": "1.32865",
+    "forward_points_pips": "-29.820"
+   }
+  },
+  {
+   "id": 69,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05275",
+   "spot_ask": "1.05297",
+   "rate_base": "0.01656291",
+   "rate_quote": "0.02250991",
+   "days": 156,
+   "expected": {
+    "bid": "1.05540",
+    "ask": "1.05563",
+    "mid": "1.05552",
+    "forward_points_pips": "26.573"
+   }
+  },
+  {
+   "id": 70,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37801",
+   "spot_ask": "1.37825",
+   "rate_base": "0.01938115",
+   "rate_quote": "0.03817055",
+   "days": 52,
+   "expected": {
+    "bid": "1.38168",
+    "ask": "1.38193",
+    "mid": "1.38181",
+    "forward_points_pips": "36.789"
+   }
+  },
+  {
+   "id": 71,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33068",
+   "spot_ask": "1.33075",
+   "rate_base": "0.02530831",
+   "rate_quote": "0.05763839",
+   "days": 31,
+   "expected": {
+    "bid": "1.33432",
+    "ask": "1.33440",
+    "mid": "1.33436",
+    "forward_points_pips": "36.461"
+   }
+  },
+  {
+   "id": 72,
+   "pair": "USD/CAD",
+   "spot_bid": "1.32870",
+   "spot_ask": "1.32874",
+   "rate_base": "0.05898132",
+   "rate_quote": "0.04414446",
+   "days": 309,
+   "expected": {
+    "bid": "1.31280",
+    "ask": "1.31285",
+    "mid": "1.31282",
+    "forward_points_pips": "-158.957"
+   }
+  },
+  {
+   "id": 73,
+   "pair": "USD/JPY",
+   "spot_bid": "150.443",
+   "spot_ask": "150.473",
+   "rate_base": "0.03793744",
+   "rate_quote": "0.05367730",
+   "days": 256,
+   "expected": {
+    "bid": "152.060",
+    "ask": "152.092",
+    "mid": "152.076",
+    "forward_points_pips": "161.793"
+   }
+  },
+  {
+   "id": 74,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30709",
+   "spot_ask": "1.30749",
+   "rate_base": "0.01715947",
+   "rate_quote": "0.07739775",
+   "days": 227,
+   "expected": {
+    "bid": "1.35554",
+    "ask": "1.35596",
+    "mid": "1.35575",
+    "forward_points_pips": "484.582"
+   }
+  },
+  {
+   "id": 75,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12719",
+   "spot_ask": "1.12740",
+   "rate_base": "0.04453753",
+   "rate_quote": "0.03821836",
+   "days": 211,
+   "expected": {
+    "bid": "1.12317",
+    "ask": "1.12339",
+    "mid": "1.12328",
+    "forward_points_pips": "-40.146"
+   }
+  },
+  {
+   "id": 76,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34005",
+   "spot_ask": "1.34005",
+   "rate_base": "0.01987242",
+   "rate_quote": "0.01955046",
+   "days": 60,
+   "expected": {
+    "bid": "1.33997",
+    "ask": "1.33998",
+    "mid": "1.33998",
+    "forward_points_pips": "-0.707"
+   }
+  },
+  {
+   "id": 77,
+   "pair": "EUR/USD",
+   "spot_bid": "1.04687",
+   "spot_ask": "1.04706",
+   "rate_base": "0.00871220",
+   "rate_quote": "0.04370103",
+   "days": 279,
+   "expected": {
+    "bid": "1.07468",
+    "ask": "1.07488",
+    "mid": "1.07478",
+    "forward_points_pips": "278.157"
+   }
+  },
+  {
+   "id": 78,
+   "pair": "EUR/USD",
+   "spot_bid": "1.10902",
+   "spot_ask": "1.10930",
+   "rate_base": "0.03646905",
+   "rate_quote": "0.06036918",
+   "days": 38,
+   "expected": {
+    "bid": "1.11176",
+    "ask": "1.11205",
+    "mid": "1.11191",
+    "forward_points_pips": "27.494"
+   }
+  },
+  {
+   "id": 79,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05409",
+   "spot_ask": "1.05436",
+   "rate_base": "0.05693255",
+   "rate_quote": "0.03004349",
+   "days": 314,
+   "expected": {
+    "bid": "1.03084",
+    "ask": "1.03111",
+    "mid": "1.03098",
+    "forward_points_pips": "-232.477"
+   }
+  },
+  {
+   "id": 80,
+   "pair": "USD/JPY",
+   "spot_bid": "145.018",
+   "spot_ask": "145.026",
+   "rate_base": "0.01161981",
+   "rate_quote": "0.01397823",
+   "days": 76,
+   "expected": {
+    "bid": "145.089",
+    "ask": "145.098",
+    "mid": "145.093",
+    "forward_points_pips": "7.104"
+   }
+  },
+  {
+   "id": 81,
+   "pair": "USD/CAD",
+   "spot_bid": "1.31080",
+   "spot_ask": "1.31111",
+   "rate_base": "0.05481603",
+   "rate_quote": "0.00649274",
+   "days": 360,
+   "expected": {
+    "bid": "1.25152",
+    "ask": "1.25183",
+    "mid": "1.25168",
+    "forward_points_pips": "-592.770"
+   }
+  },
+  {
+   "id": 82,
+   "pair": "USD/JPY",
+   "spot_bid": "150.354",
+   "spot_ask": "150.363",
+   "rate_base": "0.00878311",
+   "rate_quote": "-0.00795988",
+   "days": 361,
+   "expected": {
+    "bid": "147.885",
+    "ask": "147.895",
+    "mid": "147.890",
+    "forward_points_pips": "-246.842"
+   }
+  },
+  {
+   "id": 83,
+   "pair": "USD/JPY",
+   "spot_bid": "147.992",
+   "spot_ask": "148.019",
+   "rate_base": "-0.00493734",
+   "rate_quote": "0.02407693",
+   "days": 242,
+   "expected": {
+    "bid": "150.848",
+    "ask": "150.876",
+    "mid": "150.862",
+    "forward_points_pips": "285.651"
+   }
+  },
+  {
+   "id": 84,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30379",
+   "spot_ask": "1.30415",
+   "rate_base": "0.07364774",
+   "rate_quote": "-0.00826438",
+   "days": 220,
+   "expected": {
+    "bid": "1.24215",
+    "ask": "1.24250",
+    "mid": "1.24233",
+    "forward_points_pips": "-616.428"
+   }
+  },
+  {
+   "id": 85,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30620",
+   "spot_ask": "1.30630",
+   "rate_base": "0.07802885",
+   "rate_quote": "0.04654728",
+   "days": 224,
+   "expected": {
+    "bid": "1.28211",
+    "ask": "1.28222",
+    "mid": "1.28217",
+    "forward_points_pips": "-240.837"
+   }
+  },
+  {
+   "id": 86,
+   "pair": "USD/JPY",
+   "spot_bid": "150.774",
+   "spot_ask": "150.793",
+   "rate_base": "0.06034444",
+   "rate_quote": "0.06020350",
+   "days": 35,
+   "expected": {
+    "bid": "150.771",
+    "ask": "150.791",
+    "mid": "150.781",
+    "forward_points_pips": "-0.203"
+   }
+  },
+  {
+   "id": 87,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11207",
+   "spot_ask": "1.11207",
+   "rate_base": "0.02836275",
+   "rate_quote": "0.00064024",
+   "days": 124,
+   "expected": {
+    "bid": "1.10169",
+    "ask": "1.10170",
+    "mid": "1.10170",
+    "forward_points_pips": "-103.736"
+   }
+  },
+  {
+   "id": 88,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33488",
+   "spot_ask": "1.33516",
+   "rate_base": "0.01051789",
+   "rate_quote": "0.05124962",
+   "days": 138,
+   "expected": {
+    "bid": "1.35535",
+    "ask": "1.35564",
+    "mid": "1.35550",
+    "forward_points_pips": "204.778"
+   }
+  },
+  {
+   "id": 89,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30471",
+   "spot_ask": "1.30483",
+   "rate_base": "0.01170044",
+   "rate_quote": "0.05260789",
+   "days": 223,
+   "expected": {
+    "bid": "1.33708",
+    "ask": "1.33721",
+    "mid": "1.33715",
+    "forward_points_pips": "323.784"
+   }
+  },
+  {
+   "id": 90,
+   "pair": "USD/JPY",
+   "spot_bid": "149.961",
+   "spot_ask": "149.990",
+   "rate_base": "0.06812405",
+   "rate_quote": "0.07610410",
+   "days": 237,
+   "expected": {
+    "bid": "150.705",
+    "ask": "150.735",
+    "mid": "150.720",
+    "forward_points_pips": "74.419"
+   }
+  },
+  {
+   "id": 91,
+   "pair": "USD/CAD",
+   "spot_bid": "1.35656",
+   "spot_ask": "1.35660",
+   "rate_base": "0.01807156",
+   "rate_quote": "0.07868369",
+   "days": 307,
+   "expected": {
+    "bid": "1.42468",
+    "ask": "1.42473",
+    "mid": "1.42470",
+    "forward_points_pips": "681.238"
+   }
+  },
+  {
+   "id": 92,
+   "pair": "EUR/USD",
+   "spot_bid": "1.07024",
+   "spot_ask": "1.07034",
+   "rate_base": "0.01644683",
+   "rate_quote": "0.04797098",
+   "days": 311,
+   "expected": {
+    "bid": "1.09858",
+    "ask": "1.09870",
+    "mid": "1.09864",
+    "forward_points_pips": "283.510"
+   }
+  },
+  {
+   "id": 93,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08792",
+   "spot_ask": "1.08813",
+   "rate_base": "0.02524025",
+   "rate_quote": "0.00951913",
+   "days": 267,
+   "expected": {
+    "bid": "1.07563",
+    "ask": "1.07585",
+    "mid": "1.07574",
+    "forward_points_pips": "-122.856"
+   }
+  },
+  {
+   "id": 94,
+   "pair": "EUR/USD",
+   "spot_bid": "1.13091",
+   "spot_ask": "1.13092",
+   "rate_base": "0.02987804",
+   "rate_quote": "0.00686095",
+   "days": 69,
+   "expected": {
+    "bid": "1.12601",
+    "ask": "1.12603",
+    "mid": "1.12602",
+    "forward_points_pips": "-48.932"
+   }
+  },
+  {
+   "id": 95,
+   "pair": "USD/CAD",
+   "spot_bid": "1.39014",
+   "spot_ask": "1.39023",
+   "rate_base": "0.05595856",
+   "rate_quote": "0.07367630",
+   "days": 267,
+   "expected": {
+    "bid": "1.40744",
+    "ask": "1.40754",
+    "mid": "1.40749",
+    "forward_points_pips": "173.092"
+   }
+  },
+  {
+   "id": 96,
+   "pair": "USD/JPY",
+   "spot_bid": "154.162",
+   "spot_ask": "154.171",
+   "rate_base": "-0.00004007",
+   "rate_quote": "0.03535779",
+   "days": 54,
+   "expected": {
+    "bid": "154.969",
+    "ask": "154.979",
+    "mid": "154.974",
+    "forward_points_pips": "80.737"
+   }
+  },
+  {
+   "id": 97,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12108",
+   "spot_ask": "1.12138",
+   "rate_base": "0.03398420",
+   "rate_quote": "0.01204704",
+   "days": 290,
+   "expected": {
+    "bid": "1.10205",
+    "ask": "1.10235",
+    "mid": "1.10220",
+    "forward_points_pips": "-190.287"
+   }
+  },
+  {
+   "id": 98,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11909",
+   "spot_ask": "1.11947",
+   "rate_base": "-0.00361167",
+   "rate_quote": "0.05190637",
+   "days": 282,
+   "expected": {
+    "bid": "1.16722",
+    "ask": "1.16763",
+    "mid": "1.16742",
+    "forward_points_pips": "481.441"
+   }
+  },
+  {
+   "id": 99,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11129",
+   "spot_ask": "1.11164",
+   "rate_base": "0.06742368",
+   "rate_quote": "0.02778907",
+   "days": 11,
+   "expected": {
+    "bid": "1.10996",
+    "ask": "1.11032",
+    "mid": "1.11014",
+    "forward_points_pips": "-13.249"
+   }
+  },
+  {
+   "id": 100,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11995",
+   "spot_ask": "1.12020",
+   "rate_base": "0.02720088",
+   "rate_quote": "0.03411341",
+   "days": 348,
+   "expected": {
+    "bid": "1.12714",
+    "ask": "1.12740",
+    "mid": "1.12727",
+    "forward_points_pips": "71.953"
+   }
+  },
+  {
+   "id": 101,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36120",
+   "spot_ask": "1.36123",
+   "rate_base": "-0.00776527",
+   "rate_quote": "0.04218309",
+   "days": 199,
+   "expected": {
+    "bid": "1.39842",
+    "ask": "1.39846",
+    "mid": "1.39844",
+    "forward_points_pips": "372.264"
+   }
+  },
+  {
+   "id": 102,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30473",
+   "spot_ask": "1.30501",
+   "rate_base": "0.03232238",
+   "rate_quote": "0.06701530",
+   "days": 290,
+   "expected": {
+    "bid": "1.33979",
+    "ask": "1.34009",
+    "mid": "1.33994",
+    "forward_points_pips": "350.672"
+   }
+  },
+  {
+   "id": 103,
+   "pair": "USD/JPY",
+   "spot_bid": "151.934",
+   "spot_ask": "151.948",
+   "rate_base": "0.05819363",
+   "rate_quote": "0.07089678",
+   "days": 228,
+   "expected": {
+    "bid": "153.097",
+    "ask": "153.112",
+    "mid": "153.104",
+    "forward_points_pips": "116.338"
+   }
+  },
+  {
+   "id": 104,
+   "pair": "EUR/USD",
+   "spot_bid": "1.10029",
+   "spot_ask": "1.10058",
+   "rate_base": "0.00791768",
+   "rate_quote": "0.00983575",
+   "days": 109,
+   "expected": {
+    "bid": "1.10091",
+    "ask": "1.10121",
+    "mid": "1.10106",
+    "forward_points_pips": "6.288"
+   }
+  },
+  {
+   "id": 105,
+   "pair": "USD/JPY",
+   "spot_bid": "145.684",
+   "spot_ask": "145.720",
+   "rate_base": "0.01386250",
+   "rate_quote": "0.07483901",
+   "days": 306,
+   "expected": {
+    "bid": "153.045",
+    "ask": "153.084",
+    "mid": "153.065",
+    "forward_points_pips": "736.272"
+   }
+  },
+  {
+   "id": 106,
+   "pair": "USD/CAD",
+   "spot_bid": "1.31562",
+   "spot_ask": "1.31582",
+   "rate_base": "0.05938641",
+   "rate_quote": "0.00849111",
+   "days": 189,
+   "expected": {
+    "bid": "1.28198",
+    "ask": "1.28218",
+    "mid": "1.28208",
+    "forward_points_pips": "-336.400"
+   }
+  },
+  {
+   "id": 107,
+   "pair": "USD/JPY",
+   "spot_bid": "154.084",
+   "spot_ask": "154.093",
+   "rate_base": "0.06119907",
+   "rate_quote": "0.07823286",
+   "days": 266,
+   "expected": {
+    "bid": "155.915",
+    "ask": "155.925",
+    "mid": "155.920",
+    "forward_points_pips": "183.113"
+   }
+  },
+  {
+   "id": 108,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05223",
+   "spot_ask": "1.05260",
+   "rate_base": "0.00970601",
+   "rate_quote": "0.00784270",
+   "days": 21,
+   "expected": {
+    "bid": "1.05211",
+    "ask": "1.05249",
+    "mid": "1.05230",
+    "forward_points_pips": "-1.128"
+   }
+  },
+  {
+   "id": 109,
+   "pair": "EUR/USD",
+   "spot_bid": "1.13079",
+   "spot_ask": "1.13091",
+   "rate_base": "0.03441895",
+   "rate_quote": "0.02270469",
+   "days": 229,
+   "expected": {
+    "bid": "1.12265",
+    "ask": "1.12278",
+    "mid": "1.12271",
+    "forward_points_pips": "-81.355"
+   }
+  },
+  {
+   "id": 110,
+   "pair": "EUR/USD",
+   "spot_bid": "1.09739",
+   "spot_ask": "1.09739",
+   "rate_base": "-0.00273791",
+   "rate_quote": "-0.00769413",
+   "days": 61,
+   "expected": {
+    "bid": "1.09648",
+    "ask": "1.09649",
+    "mid": "1.09648",
+    "forward_points_pips": "-9.094"
+   }
+  },
+  {
+   "id": 111,
+   "pair": "USD/JPY",
+   "spot_bid": "154.526",
+   "spot_ask": "154.561",
+   "rate_base": "0.04585929",
+   "rate_quote": "0.04879174",
+   "days": 46,
+   "expected": {
+    "bid": "154.582",
+    "ask": "154.618",
+    "mid": "154.600",
+    "forward_points_pips": "5.679"
+   }
+  },
+  {
+   "id": 112,
+   "pair": "EUR/USD",
+   "spot_bid": "1.04690",
+   "spot_ask": "1.04707",
+   "rate_base": "0.03242237",
+   "rate_quote": "-0.00451634",
+   "days": 208,
+   "expected": {
+    "bid": "1.02526",
+    "ask": "1.02543",
+    "mid": "1.02535",
+    "forward_points_pips": "-216.392"
+   }
+  },
+  {
+   "id": 113,
+   "pair": "EUR/USD",
+   "spot_bid": "1.07176",
+   "spot_ask": "1.07181",
+   "rate_base": "0.03772180",
+   "rate_quote": "-0.00714522",
+   "days": 49,
+   "expected": {
+    "bid": "1.06533",
+    "ask": "1.06539",
+    "mid": "1.06536",
+    "forward_points_pips": "-64.231"
+   }
+  },
+  {
+   "id": 114,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37895",
+   "spot_ask": "1.37897",
+   "rate_base": "0.04556891",
+   "rate_quote": "0.05420588",
+   "days": 348,
+   "expected": {
+    "bid": "1.38983",
+    "ask": "1.38986",
+    "mid": "1.38984",
+    "forward_points_pips": "108.825"
+   }
+  },
+  {
+   "id": 115,
+   "pair": "USD/CAD",
+   "spot_bid": "1.39422",
+   "spot_ask": "1.39455",
+   "rate_base": "0.02767772",
+   "rate_quote": "0.04461852",
+   "days": 87,
+   "expected": {
+    "bid": "1.39981",
+    "ask": "1.40015",
+    "mid": "1.39998",
+    "forward_points_pips": "55.935"
+   }
+  },
+  {
+   "id": 116,
+   "pair": "EUR/USD",
+   "spot_bid": "1.06736",
+   "spot_ask": "1.06757",
+   "rate_base": "0.04245128",
+   "rate_quote": "0.07478496",
+   "days": 259,
+   "expected": {
+    "bid": "1.09113",
+    "ask": "1.09135",
+    "mid": "1.09124",
+    "forward_points_pips": "237.753"
+   }
+  },
+  {
+   "id": 117,
+   "pair": "USD/CAD",
+   "spot_bid": "1.31626",
+   "spot_ask": "1.31661",
+   "rate_base": "0.01793266",
+   "rate_quote": "0.06623236",
+   "days": 138,
+   "expected": {
+    "bid": "1.34013",
+    "ask": "1.34050",
+    "mid": "1.34031",
+    "forward_points_pips": "238.779"
+   }
+  },
+  {
+   "id": 118,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36972",
+   "spot_ask": "1.37000",
+   "rate_base": "0.02986877",
+   "rate_quote": "0.06767910",
+   "days": 328,
+   "expected": {
+    "bid": "1.41504",
+    "ask": "1.41534",
+    "mid": "1.41519",
+    "forward_points_pips": "453.278"
+   }
+  },
+  {
+   "id": 119,
+   "pair": "EUR/USD",
+   "spot_bid": "1.11781",
+   "spot_ask": "1.11815",
+   "rate_base": "0.00016123",
+   "rate_quote": "0.07648279",
+   "days": 93,
+   "expected": {
+    "bid": "1.13954",
+    "ask": "1.13990",
+    "mid": "1.13972",
+    "forward_points_pips": "217.397"
+   }
+  },
+  {
+   "id": 120,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12833",
+   "spot_ask": "1.12841",
+   "rate_base": "0.04906730",
+   "rate_quote": "0.07111115",
+   "days": 23,
+   "expected": {
+    "bid": "1.12989",
+    "ask": "1.12998",
+    "mid": "1.12993",
+    "forward_points_pips": "15.625"
+   }
+  },
+  {
+   "id": 121,
+   "pair": "USD/JPY",
+   "spot_bid": "151.426",
+   "spot_ask": "151.453",
+   "rate_base": "0.04478562",
+   "rate_quote": "0.05019367",
+   "days": 311,
+   "expected": {
+    "bid": "152.098",
+    "ask": "152.126",
+    "mid": "152.112",
+    "forward_points_pips": "67.218"
+   }
+  },
+  {
+   "id": 122,
+   "pair": "USD/JPY",
+   "spot_bid": "149.959",
+   "spot_ask": "149.999",
+   "rate_base": "0.03677315",
+   "rate_quote": "0.05899790",
+   "days": 203,
+   "expected": {
+    "bid": "151.775",
+    "ask": "151.816",
+    "mid": "151.796",
+    "forward_points_pips": "181.668"
+   }
+  },
+  {
+   "id": 123,
+   "pair": "USD/JPY",
+   "spot_bid": "150.332",
+   "spot_ask": "150.363",
+   "rate_base": "-0.00985250",
+   "rate_quote": "-0.00314602",
+   "days": 344,
+   "expected": {
+    "bid": "151.291",
+    "ask": "151.323",
+    "mid": "151.307",
+    "forward_points_pips": "95.920"
+   }
+  },
+  {
+   "id": 124,
+   "pair": "EUR/USD",
+   "spot_bid": "1.09024",
+   "spot_ask": "1.09043",
+   "rate_base": "0.00349559",
+   "rate_quote": "0.07895799",
+   "days": 299,
+   "expected": {
+    "bid": "1.15744",
+    "ask": "1.15765",
+    "mid": "1.15754",
+    "forward_points_pips": "672.089"
+   }
+  },
+  {
+   "id": 125,
+   "pair": "USD/JPY",
+   "spot_bid": "148.285",
+   "spot_ask": "148.313",
+   "rate_base": "0.01626999",
+   "rate_quote": "0.04516129",
+   "days": 10,
+   "expected": {
+    "bid": "148.402",
+    "ask": "148.431",
+    "mid": "148.416",
+    "forward_points_pips": "11.733"
+   }
+  },
+  {
+   "id": 126,
+   "pair": "USD/CAD",
+   "spot_bid": "1.38138",
+   "spot_ask": "1.38155",
+   "rate_base": "0.05663148",
+   "rate_quote": "0.00723072",
+   "days": 337,
+   "expected": {
+    "bid": "1.32150",
+    "ask": "1.32167",
+    "mid": "1.32159",
+    "forward_points_pips": "-598.792"
+   }
+  },
+  {
+   "id": 127,
+   "pair": "EUR/USD",
+   "spot_bid": "1.04782",
+   "spot_ask": "1.04797",
+   "rate_base": "0.01164173",
+   "rate_quote": "0.01053083",
+   "days": 26,
+   "expected": {
+    "bid": "1.04773",
+    "ask": "1.04789",
+    "mid": "1.04781",
+    "forward_points_pips": "-0.829"
+   }
+  },
+  {
+   "id": 128,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37499",
+   "spot_ask": "1.37521",
+   "rate_base": "0.00543963",
+   "rate_quote": "0.01461860",
+   "days": 282,
+   "expected": {
+    "bid": "1.38470",
+    "ask": "1.38493",
+    "mid": "1.38481",
+    "forward_points_pips": "97.110"
+   }
+  },
+  {
+   "id": 129,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37994",
+   "spot_ask": "1.38014",
+   "rate_base": "0.02376044",
+   "rate_quote": "-0.00779310",
+   "days": 199,
+   "expected": {
+    "bid": "1.35650",
+    "ask": "1.35671",
+    "mid": "1.35660",
+    "forward_points_pips": "-234.374"
+   }
+  },
+  {
+   "id": 130,
+   "pair": "USD/CAD",
+   "spot_bid": "1.32615",
+   "spot_ask": "1.32621",
+   "rate_base": "0.00511576",
+   "rate_quote": "0.07732663",
+   "days": 150,
+   "expected": {
+    "bid": "1.36542",
+    "ask": "1.36549",
+    "mid": "1.36545",
+    "forward_points_pips": "392.728"
+   }
+  },
+  {
+   "id": 131,
+   "pair": "USD/CAD",
+   "spot_bid": "1.32931",
+   "spot_ask": "1.32943",
+   "rate_base": "0.01215552",
+   "rate_quote": "0.02401995",
+   "days": 161,
+   "expected": {
+    "bid": "1.33622",
+    "ask": "1.33636",
+    "mid": "1.33629",
+    "forward_points_pips": "69.200"
+   }
+  },
+  {
+   "id": 132,
+   "pair": "USD/JPY",
+   "spot_bid": "148.127",
+   "spot_ask": "148.155",
+   "rate_base": "0.02448961",
+   "rate_quote": "-0.00901028",
+   "days": 237,
+   "expected": {
+    "bid": "144.955",
+    "ask": "144.983",
+    "mid": "144.969",
+    "forward_points_pips": "-317.192"
+   }
+  },
+  {
+   "id": 133,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33731",
+   "spot_ask": "1.33757",
+   "rate_base": "0.04420816",
+   "rate_quote": "0.02262320",
+   "days": 145,
+   "expected": {
+    "bid": "1.32604",
+    "ask": "1.32630",
+    "mid": "1.32617",
+    "forward_points_pips": "-112.704"
+   }
+  },
+  {
+   "id": 134,
+   "pair": "USD/JPY",
+   "spot_bid": "145.234",
+   "spot_ask": "145.245",
+   "rate_base": "0.05725500",
+   "rate_quote": "0.00855338",
+   "days": 278,
+   "expected": {
+    "bid": "140.071",
+    "ask": "140.083",
+    "mid": "140.077",
+    "forward_points_pips": "-516.229"
+   }
+  },
+  {
+   "id": 135,
+   "pair": "EUR/USD",
+   "spot_bid": "1.13108",
+   "spot_ask": "1.13118",
+   "rate_base": "0.04767136",
+   "rate_quote": "0.00847826",
+   "days": 232,
+   "expected": {
+    "bid": "1.10373",
+    "ask": "1.10383",
+    "mid": "1.10378",
+    "forward_points_pips": "-273.497"
+   }
+  },
+  {
+   "id": 136,
+   "pair": "USD/CAD",
+   "spot_bid": "1.31951",
+   "spot_ask": "1.31982",
+   "rate_base": "0.03300406",
+   "rate_quote": "0.06314668",
+   "days": 361,
+   "expected": {
+    "bid": "1.35760",
+    "ask": "1.35793",
+    "mid": "1.35776",
+    "forward_points_pips": "380.986"
+   }
+  },
+  {
+   "id": 137,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37516",
+   "spot_ask": "1.37540",
+   "rate_base": "0.01094865",
+   "rate_quote": "0.04282219",
+   "days": 360,
+   "expected": {
+    "bid": "1.41792",
+    "ask": "1.41818",
+    "mid": "1.41805",
+    "forward_points_pips": "427.727"
+   }
+  },
+  {
+   "id": 138,
+   "pair": "USD/JPY",
+   "spot_bid": "147.950",
+   "spot_ask": "147.950",
+   "rate_base": "0.06994381",
+   "rate_quote": "0.04793875",
+   "days": 67,
+   "expected": {
+    "bid": "147.359",
+    "ask": "147.360",
+    "mid": "147.360",
+    "forward_points_pips": "-59.004"
+   }
+  },
+  {
+   "id": 139,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05199",
+   "spot_ask": "1.05208",
+   "rate_base": "0.00475861",
+   "rate_quote": "0.00528099",
+   "days": 147,
+   "expected": {
+    "bid": "1.05221",
+    "ask": "1.05231",
+    "mid": "1.05226",
+    "forward_points_pips": "2.209"
+   }
+  },
+  {
+   "id": 140,
+   "pair": "EUR/USD",
+   "spot_bid": "1.10678",
+   "spot_ask": "1.10704",
+   "rate_base": "0.01862515",
+   "rate_quote": "0.03360907",
+   "days": 74,
+   "expected": {
+    "bid": "1.11012",
+    "ask": "1.11040",
+    "mid": "1.11026",
+    "forward_points_pips": "33.500"
+   }
+  },
+  {
+   "id": 141,
+   "pair": "USD/JPY",
+   "spot_bid": "146.365",
+   "spot_ask": "146.375",
+   "rate_base": "0.00190507",
+   "rate_quote": "0.06375386",
+   "days": 65,
+   "expected": {
+    "bid": "147.976",
+    "ask": "147.987",
+    "mid": "147.982",
+    "forward_points_pips": "161.160"
+   }
+  },
+  {
+   "id": 142,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30316",
+   "spot_ask": "1.30329",
+   "rate_base": "0.04894486",
+   "rate_quote": "0.02709053",
+   "days": 359,
+   "expected": {
+    "bid": "1.27643",
+    "ask": "1.27657",
+    "mid": "1.27650",
+    "forward_points_pips": "-267.263"
+   }
+  },
+  {
+   "id": 143,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37937",
+   "spot_ask": "1.37966",
+   "rate_base": "0.01451910",
+   "rate_quote": "-0.00844151",
+   "days": 119,
+   "expected": {
+    "bid": "1.36909",
+    "ask": "1.36939",
+    "mid": "1.36924",
+    "forward_points_pips": "-102.781"
+   }
+  },
+  {
+   "id": 144,
+   "pair": "USD/JPY",
+   "spot_bid": "148.734",
+   "spot_ask": "148.734",
+   "rate_base": "0.07040894",
+   "rate_quote": "0.05165791",
+   "days": 270,
+   "expected": {
+    "bid": "146.773",
+    "ask": "146.774",
+    "mid": "146.773",
+    "forward_points_pips": "-196.090"
+   }
+  },
+  {
+   "id": 145,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33671",
+   "spot_ask": "1.33692",
+   "rate_base": "0.03877953",
+   "rate_quote": "0.06124640",
+   "days": 335,
+   "expected": {
+    "bid": "1.36332",
+    "ask": "1.36355",
+    "mid": "1.36343",
+    "forward_points_pips": "266.181"
+   }
+  },
+  {
+   "id": 146,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08026",
+   "spot_ask": "1.08059",
+   "rate_base": "0.05427851",
+   "rate_quote": "0.03701014",
+   "days": 43,
+   "expected": {
+    "bid": "1.07807",
+    "ask": "1.07841",
+    "mid": "1.07824",
+    "forward_points_pips": "-21.840"
+   }
+  },
+  {
+   "id": 147,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12605",
+   "spot_ask": "1.12609",
+   "rate_base": "0.02536312",
+   "rate_quote": "0.01602226",
+   "days": 190,
+   "expected": {
+    "bid": "1.12064",
+    "ask": "1.12069",
+    "mid": "1.12067",
+    "forward_points_pips": "-54.040"
+   }
+  },
+  {
+   "id": 148,
+   "pair": "USD/JPY",
+   "spot_bid": "151.360",
+   "spot_ask": "151.400",
+   "rate_base": "0.04693942",
+   "rate_quote": "0.07906295",
+   "days": 52,
+   "expected": {
+    "bid": "152.048",
+    "ask": "152.089",
+    "mid": "152.068",
+    "forward_points_pips": "68.819"
+   }
+  },
+  {
+   "id": 149,
+   "pair": "USD/JPY",
+   "spot_bid": "146.858",
+   "spot_ask": "146.868",
+   "rate_base": "0.01948141",
+   "rate_quote": "0.07770748",
+   "days": 244,
+   "expected": {
+    "bid": "152.500",
+    "ask": "152.512",
+    "mid": "152.506",
+    "forward_points_pips": "564.297"
+   }
+  },
+  {
+   "id": 150,
+   "pair": "USD/JPY",
+   "spot_bid": "148.175",
+   "spot_ask": "148.177",
+   "rate_base": "0.04909247",
+   "rate_quote": "0.03394274",
+   "days": 103,
+   "expected": {
+    "bid": "147.550",
+    "ask": "147.553",
+    "mid": "147.551",
+    "forward_points_pips": "-62.482"
+   }
+  },
+  {
+   "id": 151,
+   "pair": "USD/CAD",
+   "spot_bid": "1.35746",
+   "spot_ask": "1.35786",
+   "rate_base": "0.00434785",
+   "rate_quote": "0.06813385",
+   "days": 306,
+   "expected": {
+    "bid": "1.42978",
+    "ask": "1.43021",
+    "mid": "1.43000",
+    "forward_points_pips": "723.377"
+   }
+  },
+  {
+   "id": 152,
+   "pair": "EUR/USD",
+   "spot_bid": "1.09915",
+   "spot_ask": "1.09921",
+   "rate_base": "0.01670687",
+   "rate_quote": "-0.00908858",
+   "days": 282,
+   "expected": {
+    "bid": "1.07752",
+    "ask": "1.07759",
+    "mid": "1.07755",
+    "forward_points_pips": "-216.271"
+   }
+  },
+  {
+   "id": 153,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08477",
+   "spot_ask": "1.08514",
+   "rate_base": "0.01959354",
+   "rate_quote": "0.05954114",
+   "days": 364,
+   "expected": {
+    "bid": "1.12715",
+    "ask": "1.12755",
+    "mid": "1.12735",
+    "forward_points_pips": "423.942"
+   }
+  },
+  {
+   "id": 154,
+   "pair": "USD/JPY",
+   "spot_bid": "150.532",
+   "spot_ask": "150.553",
+   "rate_base": "0.05786585",
+   "rate_quote": "0.05543242",
+   "days": 259,
+   "expected": {
+    "bid": "150.282",
+    "ask": "150.304",
+    "mid": "150.293",
+    "forward_points_pips": "-24.969"
+   }
+  },
+  {
+   "id": 155,
+   "pair": "USD/JPY",
+   "spot_bid": "152.619",
+   "spot_ask": "152.619",
+   "rate_base": "0.04179664",
+   "rate_quote": "-0.00609405",
+   "days": 136,
+   "expected": {
+    "bid": "149.937",
+    "ask": "149.938",
+    "mid": "149.937",
+    "forward_points_pips": "-268.160"
+   }
+  },
+  {
+   "id": 156,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36893",
+   "spot_ask": "1.36894",
+   "rate_base": "0.07783924",
+   "rate_quote": "0.05445484",
+   "days": 120,
+   "expected": {
+    "bid": "1.35866",
+    "ask": "1.35868",
+    "mid": "1.35867",
+    "forward_points_pips": "-102.618"
+   }
+  },
+  {
+   "id": 157,
+   "pair": "EUR/USD",
+   "spot_bid": "1.07909",
+   "spot_ask": "1.07925",
+   "rate_base": "0.03512442",
+   "rate_quote": "0.04562483",
+   "days": 294,
+   "expected": {
+    "bid": "1.08796",
+    "ask": "1.08813",
+    "mid": "1.08805",
+    "forward_points_pips": "88.763"
+   }
+  },
+  {
+   "id": 158,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33656",
+   "spot_ask": "1.33664",
+   "rate_base": "0.02365906",
+   "rate_quote": "0.03438526",
+   "days": 345,
+   "expected": {
+    "bid": "1.34981",
+    "ask": "1.34990",
+    "mid": "1.34985",
+    "forward_points_pips": "132.547"
+   }
+  },
+  {
+   "id": 159,
+   "pair": "USD/JPY",
+   "spot_bid": "151.653",
+   "spot_ask": "151.654",
+   "rate_base": "0.05202590",
+   "rate_quote": "-0.00481490",
+   "days": 92,
+   "expected": {
+    "bid": "149.508",
+    "ask": "149.510",
+    "mid": "149.509",
+    "forward_points_pips": "-214.462"
+   }
+  },
+  {
+   "id": 160,
+   "pair": "USD/JPY",
+   "spot_bid": "149.976",
+   "spot_ask": "150.009",
+   "rate_base": "0.07167294",
+   "rate_quote": "0.07634650",
+   "days": 365,
+   "expected": {
+    "bid": "150.630",
+    "ask": "150.664",
+    "mid": "150.647",
+    "forward_points_pips": "65.412"
+   }
+  },
+  {
+   "id": 161,
+   "pair": "USD/JPY",
+   "spot_bid": "152.292",
+   "spot_ask": "152.331",
+   "rate_base": "0.02331622",
+   "rate_quote": "0.06023962",
+   "days": 289,
+   "expected": {
+    "bid": "156.663",
+    "ask": "156.704",
+    "mid": "156.684",
+    "forward_points_pips": "437.215"
+   }
+  },
+  {
+   "id": 162,
+   "pair": "USD/JPY",
+   "spot_bid": "150.547",
+   "spot_ask": "150.558",
+   "rate_base": "0.00429825",
+   "rate_quote": "0.06066491",
+   "days": 157,
+   "expected": {
+    "bid": "154.190",
+    "ask": "154.202",
+    "mid": "154.196",
+    "forward_points_pips": "364.347"
+   }
+  },
+  {
+   "id": 163,
+   "pair": "USD/CAD",
+   "spot_bid": "1.31478",
+   "spot_ask": "1.31479",
+   "rate_base": "0.04920286",
+   "rate_quote": "0.07664535",
+   "days": 288,
+   "expected": {
+    "bid": "1.34218",
+    "ask": "1.34220",
+    "mid": "1.34219",
+    "forward_points_pips": "274.054"
+   }
+  },
+  {
+   "id": 164,
+   "pair": "USD/JPY",
+   "spot_bid": "145.714",
+   "spot_ask": "145.716",
+   "rate_base": "0.03663094",
+   "rate_quote": "0.00337794",
+   "days": 199,
+   "expected": {
+    "bid": "143.123",
+    "ask": "143.126",
+    "mid": "143.125",
+    "forward_points_pips": "-259.005"
+   }
+  },
+  {
+   "id": 165,
+   "pair": "USD/JPY",
+   "spot_bid": "145.184",
+   "spot_ask": "145.213",
+   "rate_base": "0.05618798",
+   "rate_quote": "-0.00570136",
+   "days": 120,
+   "expected": {
+    "bid": "142.283",
+    "ask": "142.312",
+    "mid": "142.298",
+    "forward_points_pips": "-290.079"
+   }
+  },
+  {
+   "id": 166,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30828",
+   "spot_ask": "1.30863",
+   "rate_base": "0.07973131",
+   "rate_quote": "0.07829843",
+   "days": 168,
+   "expected": {
+    "bid": "1.30744",
+    "ask": "1.30780",
+    "mid": "1.30762",
+    "forward_points_pips": "-8.324"
+   }
+  },
+  {
+   "id": 167,
+   "pair": "USD/JPY",
+   "spot_bid": "151.123",
+   "spot_ask": "151.142",
+   "rate_base": "0.06511441",
+   "rate_quote": "0.00612017",
+   "days": 63,
+   "expected": {
+    "bid": "149.601",
+    "ask": "149.621",
+    "mid": "149.611",
+    "forward_points_pips": "-152.181"
+   }
+  },
+  {
+   "id": 168,
+   "pair": "USD/CAD",
+   "spot_bid": "1.39964",
+   "spot_ask": "1.39976",
+   "rate_base": "0.03249448",
+   "rate_quote": "-0.00455127",
+   "days": 277,
+   "expected": {
+    "bid": "1.36123",
+    "ask": "1.36136",
+    "mid": "1.36130",
+    "forward_points_pips": "-384.043"
+   }
+  },
+  {
+   "id": 169,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33790",
+   "spot_ask": "1.33822",
+   "rate_base": "0.01478123",
+   "rate_quote": "0.05615260",
+   "days": 202,
+   "expected": {
+    "bid": "1.36828",
+    "ask": "1.36862",
+    "mid": "1.36845",
+    "forward_points_pips": "303.876"
+   }
+  },
+  {
+   "id": 170,
+   "pair": "USD/JPY",
+   "spot_bid": "150.349",
+   "spot_ask": "150.361",
+   "rate_base": "0.02934353",
+   "rate_quote": "0.01797826",
+   "days": 242,
+   "expected": {
+    "bid": "149.237",
+    "ask": "149.250",
+    "mid": "149.244",
+    "forward_points_pips": "-111.135"
+   }
+  },
+  {
+   "id": 171,
+   "pair": "USD/JPY",
+   "spot_bid": "154.863",
+   "spot_ask": "154.881",
+   "rate_base": "0.05462201",
+   "rate_quote": "0.03848059",
+   "days": 51,
+   "expected": {
+    "bid": "154.516",
+    "ask": "154.535",
+    "mid": "154.525",
+    "forward_points_pips": "-34.665"
+   }
+  },
+  {
+   "id": 172,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33752",
+   "spot_ask": "1.33756",
+   "rate_base": "0.07463930",
+   "rate_quote": "0.02293820",
+   "days": 106,
+   "expected": {
+    "bid": "1.31786",
+    "ask": "1.31791",
+    "mid": "1.31788",
+    "forward_points_pips": "-196.565"
+   }
+  },
+  {
+   "id": 173,
+   "pair": "EUR/USD",
+   "spot_bid": "1.04951",
+   "spot_ask": "1.04975",
+   "rate_base": "-0.00072115",
+   "rate_quote": "0.06442118",
+   "days": 66,
+   "expected": {
+    "bid": "1.06187",
+    "ask": "1.06212",
+    "mid": "1.06200",
+    "forward_points_pips": "123.654"
+   }
+  },
+  {
+   "id": 174,
+   "pair": "USD/JPY",
+   "spot_bid": "154.308",
+   "spot_ask": "154.334",
+   "rate_base": "0.02475772",
+   "rate_quote": "0.00624894",
+   "days": 104,
+   "expected": {
+    "bid": "153.499",
+    "ask": "153.526",
+    "mid": "153.513",
+    "forward_points_pips": "-80.815"
+   }
+  },
+  {
+   "id": 175,
+   "pair": "EUR/USD",
+   "spot_bid": "1.09556",
+   "spot_ask": "1.09585",
+   "rate_base": "0.06518840",
+   "rate_quote": "0.06435726",
+   "days": 334,
+   "expected": {
+    "bid": "1.09477",
+    "ask": "1.09507",
+    "mid": "1.09492",
+    "forward_points_pips": "-7.864"
+   }
+  },
+  {
+   "id": 176,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36175",
+   "spot_ask": "1.36195",
+   "rate_base": "0.01448518",
+   "rate_quote": "0.02933533",
+   "days": 335,
+   "expected": {
+    "bid": "1.38006",
+    "ask": "1.38027",
+    "mid": "1.38017",
+    "forward_points_pips": "183.179"
+   }
+  },
+  {
+   "id": 177,
+   "pair": "USD/JPY",
+   "spot_bid": "154.805",
+   "spot_ask": "154.818",
+   "rate_base": "0.02406860",
+   "rate_quote": "0.00753993",
+   "days": 43,
+   "expected": {
+    "bid": "154.504",
+    "ask": "154.518",
+    "mid": "154.511",
+    "forward_points_pips": "-30.060"
+   }
+  },
+  {
+   "id": 178,
+   "pair": "USD/CAD",
+   "spot_bid": "1.39048",
+   "spot_ask": "1.39076",
+   "rate_base": "0.02288152",
+   "rate_quote": "0.04232989",
+   "days": 86,
+   "expected": {
+    "bid": "1.39681",
+    "ask": "1.39710",
+    "mid": "1.39696",
+    "forward_points_pips": "63.381"
+   }
+  },
+  {
+   "id": 179,
+   "pair": "USD/JPY",
+   "spot_bid": "146.130",
+   "spot_ask": "146.131",
+   "rate_base": "0.06769342",
+   "rate_quote": "0.03300089",
+   "days": 361,
+   "expected": {
+    "bid": "141.430",
+    "ask": "141.432",
+    "mid": "141.431",
+    "forward_points_pips": "-469.944"
+   }
+  },
+  {
+   "id": 180,
+   "pair": "USD/CAD",
+   "spot_bid": "1.35720",
+   "spot_ask": "1.35731",
+   "rate_base": "0.02959958",
+   "rate_quote": "0.04419674",
+   "days": 227,
+   "expected": {
+    "bid": "1.36929",
+    "ask": "1.36941",
+    "mid": "1.36935",
+    "forward_points_pips": "120.988"
+   }
+  },
+  {
+   "id": 181,
+   "pair": "EUR/USD",
+   "spot_bid": "1.07561",
+   "spot_ask": "1.07578",
+   "rate_base": "0.05829344",
+   "rate_quote": "0.04383203",
+   "days": 92,
+   "expected": {
+    "bid": "1.07174",
+    "ask": "1.07192",
+    "mid": "1.07183",
+    "forward_points_pips": "-38.642"
+   }
+  },
+  {
+   "id": 182,
+   "pair": "EUR/USD",
+   "spot_bid": "1.03732",
+   "spot_ask": "1.03750",
+   "rate_base": "0.06507208",
+   "rate_quote": "0.02569466",
+   "days": 2,
+   "expected": {
+    "bid": "1.03709",
+    "ask": "1.03728",
+    "mid": "1.03719",
+    "forward_points_pips": "-2.238"
+   }
+  },
+  {
+   "id": 183,
+   "pair": "USD/JPY",
+   "spot_bid": "152.651",
+   "spot_ask": "152.651",
+   "rate_base": "0.05842238",
+   "rate_quote": "0.07019029",
+   "days": 253,
+   "expected": {
+    "bid": "153.847",
+    "ask": "153.848",
+    "mid": "153.848",
+    "forward_points_pips": "119.670"
+   }
+  },
+  {
+   "id": 184,
+   "pair": "USD/JPY",
+   "spot_bid": "154.633",
+   "spot_ask": "154.648",
+   "rate_base": "0.04228358",
+   "rate_quote": "-0.00060007",
+   "days": 214,
+   "expected": {
+    "bid": "150.839",
+    "ask": "150.854",
+    "mid": "150.846",
+    "forward_points_pips": "-379.403"
+   }
+  },
+  {
+   "id": 185,
+   "pair": "USD/JPY",
+   "spot_bid": "154.857",
+   "spot_ask": "154.873",
+   "rate_base": "0.07452373",
+   "rate_quote": "-0.00718951",
+   "days": 232,
+   "expected": {
+    "bid": "147.177",
+    "ask": "147.193",
+    "mid": "147.185",
+    "forward_points_pips": "-767.965"
+   }
+  },
+  {
+   "id": 186,
+   "pair": "USD/JPY",
+   "spot_bid": "154.898",
+   "spot_ask": "154.906",
+   "rate_base": "0.00810758",
+   "rate_quote": "0.02236875",
+   "days": 225,
+   "expected": {
+    "bid": "156.252",
+    "ask": "156.262",
+    "mid": "156.257",
+    "forward_points_pips": "135.499"
+   }
+  },
+  {
+   "id": 187,
+   "pair": "USD/JPY",
+   "spot_bid": "152.730",
+   "spot_ask": "152.761",
+   "rate_base": "0.02767700",
+   "rate_quote": "-0.00014384",
+   "days": 97,
+   "expected": {
+    "bid": "151.609",
+    "ask": "151.640",
+    "mid": "151.624",
+    "forward_points_pips": "-112.108"
+   }
+  },
+  {
+   "id": 188,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36074",
+   "spot_ask": "1.36078",
+   "rate_base": "-0.00409974",
+   "rate_quote": "0.02297696",
+   "days": 136,
+   "expected": {
+    "bid": "1.37448",
+    "ask": "1.37453",
+    "mid": "1.37451",
+    "forward_points_pips": "137.495"
+   }
+  },
+  {
+   "id": 189,
+   "pair": "USD/CAD",
+   "spot_bid": "1.39593",
+   "spot_ask": "1.39607",
+   "rate_base": "0.02955405",
+   "rate_quote": "0.06766496",
+   "days": 10,
+   "expected": {
+    "bid": "1.39738",
+    "ask": "1.39753",
+    "mid": "1.39746",
+    "forward_points_pips": "14.564"
+   }
+  },
+  {
+   "id": 190,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08898",
+   "spot_ask": "1.08921",
+   "rate_base": "0.03103106",
+   "rate_quote": "0.00595069",
+   "days": 267,
+   "expected": {
+    "bid": "1.06944",
+    "ask": "1.06968",
+    "mid": "1.06956",
+    "forward_points_pips": "-195.375"
+   }
+  },
+  {
+   "id": 191,
+   "pair": "USD/CAD",
+   "spot_bid": "1.30693",
+   "spot_ask": "1.30695",
+   "rate_base": "0.00880932",
+   "rate_quote": "0.04377853",
+   "days": 154,
+   "expected": {
+    "bid": "1.32614",
+    "ask": "1.32617",
+    "mid": "1.32615",
+    "forward_points_pips": "192.114"
+   }
+  },
+  {
+   "id": 192,
+   "pair": "USD/JPY",
+   "spot_bid": "145.520",
+   "spot_ask": "145.554",
+   "rate_base": "0.00904030",
+   "rate_quote": "0.01901072",
+   "days": 219,
+   "expected": {
+    "bid": "146.385",
+    "ask": "146.421",
+    "mid": "146.403",
+    "forward_points_pips": "86.594"
+   }
+  },
+  {
+   "id": 193,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08645",
+   "spot_ask": "1.08651",
+   "rate_base": "0.05292952",
+   "rate_quote": "0.07174765",
+   "days": 112,
+   "expected": {
+    "bid": "1.09262",
+    "ask": "1.09269",
+    "mid": "1.09265",
+    "forward_points_pips": "61.734"
+   }
+  },
+  {
+   "id": 194,
+   "pair": "USD/JPY",
+   "spot_bid": "149.856",
+   "spot_ask": "149.881",
+   "rate_base": "0.06155370",
+   "rate_quote": "0.07582206",
+   "days": 139,
+   "expected": {
+    "bid": "150.651",
+    "ask": "150.677",
+    "mid": "150.664",
+    "forward_points_pips": "79.569"
+   }
+  },
+  {
+   "id": 195,
+   "pair": "USD/JPY",
+   "spot_bid": "147.631",
+   "spot_ask": "147.655",
+   "rate_base": "0.05752734",
+   "rate_quote": "0.03056656",
+   "days": 240,
+   "expected": {
+    "bid": "145.109",
+    "ask": "145.133",
+    "mid": "145.121",
+    "forward_points_pips": "-252.197"
+   }
+  },
+  {
+   "id": 196,
+   "pair": "USD/JPY",
+   "spot_bid": "154.755",
+   "spot_ask": "154.787",
+   "rate_base": "0.02274190",
+   "rate_quote": "0.00988195",
+   "days": 123,
+   "expected": {
+    "bid": "154.089",
+    "ask": "154.122",
+    "mid": "154.105",
+    "forward_points_pips": "-66.562"
+   }
+  },
+  {
+   "id": 197,
+   "pair": "EUR/USD",
+   "spot_bid": "1.08079",
+   "spot_ask": "1.08116",
+   "rate_base": "0.02680648",
+   "rate_quote": "0.05065746",
+   "days": 256,
+   "expected": {
+    "bid": "1.09853",
+    "ask": "1.09892",
+    "mid": "1.09872",
+    "forward_points_pips": "177.492"
+   }
+  },
+  {
+   "id": 198,
+   "pair": "EUR/USD",
+   "spot_bid": "1.10012",
+   "spot_ask": "1.10025",
+   "rate_base": "0.07721296",
+   "rate_quote": "0.03592703",
+   "days": 159,
+   "expected": {
+    "bid": "1.08097",
+    "ask": "1.08111",
+    "mid": "1.08104",
+    "forward_points_pips": "-191.428"
+   }
+  },
+  {
+   "id": 199,
+   "pair": "USD/JPY",
+   "spot_bid": "145.287",
+   "spot_ask": "145.318",
+   "rate_base": "-0.00617736",
+   "rate_quote": "0.04227426",
+   "days": 169,
+   "expected": {
+    "bid": "148.555",
+    "ask": "148.588",
+    "mid": "148.572",
+    "forward_points_pips": "326.903"
+   }
+  },
+  {
+   "id": 200,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12933",
+   "spot_ask": "1.12955",
+   "rate_base": "0.02195932",
+   "rate_quote": "0.07186041",
+   "days": 33,
+   "expected": {
+    "bid": "1.13441",
+    "ask": "1.13464",
+    "mid": "1.13453",
+    "forward_points_pips": "50.855"
+   }
+  },
+  {
+   "id": 201,
+   "pair": "USD/CAD",
+   "spot_bid": "1.34646",
+   "spot_ask": "1.34670",
+   "rate_base": "0.03582302",
+   "rate_quote": "0.03249779",
+   "days": 259,
+   "expected": {
+    "bid": "1.34336",
+    "ask": "1.34361",
+    "mid": "1.34348",
+    "forward_points_pips": "-30.986"
+   }
+  },
+  {
+   "id": 202,
+   "pair": "USD/JPY",
+   "spot_bid": "150.751",
+   "spot_ask": "150.762",
+   "rate_base": "0.00700620",
+   "rate_quote": "-0.00475556",
+   "days": 69,
+   "expected": {
+    "bid": "150.416",
+    "ask": "150.428",
+    "mid": "150.422",
+    "forward_points_pips": "-33.476"
+   }
+  },
+  {
+   "id": 203,
+   "pair": "USD/CAD",
+   "spot_bid": "1.32344",
+   "spot_ask": "1.32353",
+   "rate_base": "0.05947008",
+   "rate_quote": "-0.00069518",
+   "days": 344,
+   "expected": {
+    "bid": "1.25237",
+    "ask": "1.25247",
+    "mid": "1.25242",
+    "forward_points_pips": "-710.635"
+   }
+  },
+  {
+   "id": 204,
+   "pair": "USD/CAD",
+   "spot_bid": "1.32910",
+   "spot_ask": "1.32932",
+   "rate_base": "0.00710629",
+   "rate_quote": "0.03616599",
+   "days": 109,
+   "expected": {
+    "bid": "1.34060",
+    "ask": "1.34084",
+    "mid": "1.34072",
+    "forward_points_pips": "115.106"
+   }
+  },
+  {
+   "id": 205,
+   "pair": "USD/JPY",
+   "spot_bid": "150.610",
+   "spot_ask": "150.647",
+   "rate_base": "-0.00968575",
+   "rate_quote": "0.02009530",
+   "days": 346,
+   "expected": {
+    "bid": "154.901",
+    "ask": "154.940",
+    "mid": "154.920",
+    "forward_points_pips": "429.177"
+   }
+  },
+  {
+   "id": 206,
+   "pair": "USD/JPY",
+   "spot_bid": "149.469",
+   "spot_ask": "149.490",
+   "rate_base": "0.02552825",
+   "rate_quote": "-0.00514969",
+   "days": 312,
+   "expected": {
+    "bid": "145.633",
+    "ask": "145.654",
+    "mid": "145.643",
+    "forward_points_pips": "-383.614"
+   }
+  },
+  {
+   "id": 207,
+   "pair": "USD/CAD",
+   "spot_bid": "1.36587",
+   "spot_ask": "1.36605",
+   "rate_base": "0.04192913",
+   "rate_quote": "0.00770728",
+   "days": 318,
+   "expected": {
+    "bid": "1.32658",
+    "ask": "1.32676",
+    "mid": "1.32667",
+    "forward_points_pips": "-392.911"
+   }
+  },
+  {
+   "id": 208,
+   "pair": "EUR/USD",
+   "spot_bid": "1.10719",
+   "spot_ask": "1.10729",
+   "rate_base": "0.01318736",
+   "rate_quote": "0.06222724",
+   "days": 364,
+   "expected": {
+    "bid": "1.16063",
+    "ask": "1.16074",
+    "mid": "1.16069",
+    "forward_points_pips": "534.473"
+   }
+  },
+  {
+   "id": 209,
+   "pair": "USD/JPY",
+   "spot_bid": "153.640",
+   "spot_ask": "153.674",
+   "rate_base": "0.04170422",
+   "rate_quote": "0.07142731",
+   "days": 85,
+   "expected": {
+    "bid": "154.693",
+    "ask": "154.728",
+    "mid": "154.710",
+    "forward_points_pips": "105.336"
+   }
+  },
+  {
+   "id": 210,
+   "pair": "USD/JPY",
+   "spot_bid": "151.272",
+   "spot_ask": "151.305",
+   "rate_base": "0.03209243",
+   "rate_quote": "0.03077808",
+   "days": 112,
+   "expected": {
+    "bid": "151.211",
+    "ask": "151.245",
+    "mid": "151.228",
+    "forward_points_pips": "-6.042"
+   }
+  },
+  {
+   "id": 211,
+   "pair": "EUR/USD",
+   "spot_bid": "1.07052",
+   "spot_ask": "1.07077",
+   "rate_base": "0.05198446",
+   "rate_quote": "0.01485508",
+   "days": 107,
+   "expected": {
+    "bid": "1.05904",
+    "ask": "1.05930",
+    "mid": "1.05917",
+    "forward_points_pips": "-114.785"
+   }
+  },
+  {
+   "id": 212,
+   "pair": "EUR/USD",
+   "spot_bid": "1.06219",
+   "spot_ask": "1.06228",
+   "rate_base": "0.02232821",
+   "rate_quote": "0.04108955",
+   "days": 214,
+   "expected": {
+    "bid": "1.07372",
+    "ask": "1.07382",
+    "mid": "1.07377",
+    "forward_points_pips": "115.334"
+   }
+  },
+  {
+   "id": 213,
+   "pair": "USD/JPY",
+   "spot_bid": "148.325",
+   "spot_ask": "148.335",
+   "rate_base": "0.06336737",
+   "rate_quote": "0.01460722",
+   "days": 313,
+   "expected": {
+    "bid": "142.442",
+    "ask": "142.453",
+    "mid": "142.447",
+    "forward_points_pips": "-588.254"
+   }
+  },
+  {
+   "id": 214,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05653",
+   "spot_ask": "1.05678",
+   "rate_base": "0.02861069",
+   "rate_quote": "0.02611239",
+   "days": 313,
+   "expected": {
+    "bid": "1.05432",
+    "ask": "1.05458",
+    "mid": "1.05445",
+    "forward_points_pips": "-22.095"
+   }
+  },
+  {
+   "id": 215,
+   "pair": "USD/JPY",
+   "spot_bid": "149.131",
+   "spot_ask": "149.167",
+   "rate_base": "-0.00939238",
+   "rate_quote": "0.00472973",
+   "days": 41,
+   "expected": {
+    "bid": "149.367",
+    "ask": "149.404",
+    "mid": "149.386",
+    "forward_points_pips": "23.685"
+   }
+  },
+  {
+   "id": 216,
+   "pair": "USD/CAD",
+   "spot_bid": "1.37586",
+   "spot_ask": "1.37589",
+   "rate_base": "0.06267631",
+   "rate_quote": "0.06680749",
+   "days": 247,
+   "expected": {
+    "bid": "1.37954",
+    "ask": "1.37958",
+    "mid": "1.37956",
+    "forward_points_pips": "36.899"
+   }
+  },
+  {
+   "id": 217,
+   "pair": "USD/CAD",
+   "spot_bid": "1.38310",
+   "spot_ask": "1.38316",
+   "rate_base": "0.06533113",
+   "rate_quote": "0.07127685",
+   "days": 219,
+   "expected": {
+    "bid": "1.38784",
+    "ask": "1.38791",
+    "mid": "1.38788",
+    "forward_points_pips": "47.481"
+   }
+  },
+  {
+   "id": 218,
+   "pair": "USD/JPY",
+   "spot_bid": "153.534",
+   "spot_ask": "153.551",
+   "rate_base": "0.04153435",
+   "rate_quote": "0.06426074",
+   "days": 328,
+   "expected": {
+    "bid": "156.556",
+    "ask": "156.575",
+    "mid": "156.565",
+    "forward_points_pips": "302.291"
+   }
+  },
+  {
+   "id": 219,
+   "pair": "EUR/USD",
+   "spot_bid": "1.07419",
+   "spot_ask": "1.07434",
+   "rate_base": "0.04976984",
+   "rate_quote": "0.05066370",
+   "days": 123,
+   "expected": {
+    "bid": "1.07450",
+    "ask": "1.07466",
+    "mid": "1.07458",
+    "forward_points_pips": "3.183"
+   }
+  },
+  {
+   "id": 220,
+   "pair": "USD/CAD",
+   "spot_bid": "1.33314",
+   "spot_ask": "1.33332",
+   "rate_base": "0.07321265",
+   "rate_quote": "-0.00772804",
+   "days": 257,
+   "expected": {
+    "bid": "1.26088",
+    "ask": "1.26106",
+    "mid": "1.26097",
+    "forward_points_pips": "-722.574"
+   }
+  },
+  {
+   "id": 221,
+   "pair": "EUR/USD",
+   "spot_bid": "1.05407",
+   "spot_ask": "1.05434",
+   "rate_base": "0.03751379",
+   "rate_quote": "0.07820172",
+   "days": 104,
+   "expected": {
+    "bid": "1.06616",
+    "ask": "1.06644",
+    "mid": "1.06630",
+    "forward_points_pips": "120.924"
+   }
+  },
+  {
+   "id": 222,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12513",
+   "spot_ask": "1.12528",
+   "rate_base": "-0.00970777",
+   "rate_quote": "-0.00011022",
+   "days": 139,
+   "expected": {
+    "bid": "1.12925",
+    "ask": "1.12941",
+    "mid": "1.12933",
+    "forward_points_pips": "41.278"
+   }
+  },
+  {
+   "id": 223,
+   "pair": "EUR/USD",
+   "spot_bid": "1.09123",
+   "spot_ask": "1.09124",
+   "rate_base": "-0.00550850",
+   "rate_quote": "0.07813979",
+   "days": 301,
+   "expected": {
+    "bid": "1.16684",
+    "ask": "1.16686",
+    "mid": "1.16685",
+    "forward_points_pips": "756.182"
+   }
+  },
+  {
+   "id": 224,
+   "pair": "USD/CAD",
+   "spot_bid": "1.35566",
+   "spot_ask": "1.35605",
+   "rate_base": "0.01522096",
+   "rate_quote": "0.00818278",
+   "days": 337,
+   "expected": {
+    "bid": "1.34697",
+    "ask": "1.34737",
+    "mid": "1.34717",
+    "forward_points_pips": "-86.886"
+   }
+  },
+  {
+   "id": 225,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12529",
+   "spot_ask": "1.12568",
+   "rate_base": "0.05772662",
+   "rate_quote": "0.07577949",
+   "days": 215,
+   "expected": {
+    "bid": "1.13686",
+    "ask": "1.13726",
+    "mid": "1.13706",
+    "forward_points_pips": "115.747"
+   }
+  },
+  {
+   "id": 226,
+   "pair": "USD/JPY",
+   "spot_bid": "149.868",
+   "spot_ask": "149.868",
+   "rate_base": "0.00173252",
+   "rate_quote": "0.07270355",
+   "days": 246,
+   "expected": {
+    "bid": "157.028",
+    "ask": "157.029",
+    "mid": "157.028",
+    "forward_points_pips": "716.020"
+   }
+  },
+  {
+   "id": 227,
+   "pair": "USD/JPY",
+   "spot_bid": "145.860",
+   "spot_ask": "145.884",
+   "rate_base": "0.04901095",
+   "rate_quote": "0.04539775",
+   "days": 82,
+   "expected": {
+    "bid": "145.742",
+    "ask": "145.767",
+    "mid": "145.755",
+    "forward_points_pips": "-11.712"
+   }
+  },
+  {
+   "id": 228,
+   "pair": "USD/JPY",
+   "spot_bid": "151.843",
+   "spot_ask": "151.877",
+   "rate_base": "0.00138306",
+   "rate_quote": "0.05167782",
+   "days": 4,
+   "expected": {
+    "bid": "151.926",
+    "ask": "151.961",
+    "mid": "151.944",
+    "forward_points_pips": "8.370"
+   }
+  },
+  {
+   "id": 229,
+   "pair": "USD/CAD",
+   "spot_bid": "1.35905",
+   "spot_ask": "1.35934",
+   "rate_base": "0.03733301",
+   "rate_quote": "0.01821470",
+   "days": 208,
+   "expected": {
+    "bid": "1.34455",
+    "ask": "1.34484",
+    "mid": "1.34470",
+    "forward_points_pips": "-144.997"
+   }
+  },
+  {
+   "id": 230,
+   "pair": "EUR/USD",
+   "spot_bid": "1.12188",
+   "spot_ask": "1.12227",
+   "rate_base": "0.01143836",
+   "rate_quote": "0.01229528",
+   "days": 307,
+   "expected": {
+    "bid": "1.12268",
+    "ask": "1.12308",
+    "mid": "1.12288",
+    "forward_points_pips": "8.010"
+   }
+  },
+  {
+   "id": 231,
+   "pair": "USD/JPY",
+   "spot_bid": "148.374",
+   "spot_ask": "148.411",
+   "rate_base": "0.03982345",
+   "rate_quote": "0.01415510",
+   "days": 264,
+   "expected": {
+    "bid": "145.696",
+    "ask": "145.733",
+    "mid": "145.715",
+    "forward_points_pips": "-267.786"
+   }
+  },
+  {
+   "id": 232,
+   "pair": "USD/CAD",
+   "spot_bid": "1.32599",
+   "spot_ask": "1.32604",
+   "rate_base": "0.07339174",
+   "rate_quote": "0.05771006",
+   "days": 104,
+   "expected": {
+    "bid": "1.32018",
+    "ask": "1.32024",
+    "mid": "1.32021",
+    "forward_points_pips": "-58.035"
+   }
+  },
+  {
+   "id": 233,
+   "pair": "EUR/USD",
+   "spot_bid": "1.07194",
+   "spot_ask": "1.07209",
+   "rate_base": "0.04108913",
+   "rate_quote": "0.02470231",
+   "days": 40,
+   "expected": {
+    "bid": "1.07002",
+    "ask": "1.07018",
+    "mid": "1.07010",
+    "forward_points_pips": "-19.165"
+   }
+  }
+ ]
+}
