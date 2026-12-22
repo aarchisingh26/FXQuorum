@@ -56,6 +56,7 @@ struct Metrics::Impl {
     Family<Gauge>& provider_eligible;
     Family<Gauge>& quote_age;
     Family<Gauge>& quorum_size;
+    Family<Gauge>& agreement_threshold;
     Family<Gauge>& pair_available;
     Family<Gauge>& pair_status;
     Family<Counter>& decisions;
@@ -116,6 +117,10 @@ struct Metrics::Impl {
                           .Name("fxq_quorum_size")
                           .Help("Contributing sources in the published spot snapshot")
                           .Register(*registry)),
+          agreement_threshold(prometheus::BuildGauge()
+                                  .Name("fxq_agreement_threshold_bps")
+                                  .Help("Agreement threshold used by the last spot evaluation")
+                                  .Register(*registry)),
           pair_available(prometheus::BuildGauge()
                              .Name("fxq_pair_available")
                              .Help("1 if the last published spot snapshot is available")
@@ -193,6 +198,7 @@ struct Metrics::Impl {
             }
             pair_available.Add({{"pair", p.symbol}}).Set(0);
             quorum_size.Add({{"pair", p.symbol}}).Set(0);
+            agreement_threshold.Add({{"pair", p.symbol}}).Set(static_cast<double>(p.agreement_bps));
             for (int t : c.pricing.tenors_days) {
                 forward_available.Add({{"pair", p.symbol}, {"tenor", std::to_string(t)}}).Set(0);
             }
@@ -337,6 +343,10 @@ std::string Metrics::scrape(const ScrapeInputs& in) {
                     .Set(st == status ? 1 : 0);
             }
             m.pair_available.Add({{"pair", name}}).Set(status == Status::Unavailable ? 0 : 1);
+            if (ps.spot.agreement_centi_bps > 0) {
+                m.agreement_threshold.Add({{"pair", name}})
+                    .Set(static_cast<double>(ps.spot.agreement_centi_bps) / 100.0);
+            }
             m.quorum_size.Add({{"pair", name}})
                 .Set(status == Status::Unavailable
                          ? 0

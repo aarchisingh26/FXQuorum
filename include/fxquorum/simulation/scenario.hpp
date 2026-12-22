@@ -26,6 +26,8 @@ enum class FaultKind : std::uint8_t {
     RateFreeze,
     Stall,
     Jump,
+    VolatilityRegime,
+    Jitter,
 };
 
 std::string_view to_string(FaultKind k);
@@ -39,6 +41,7 @@ struct FaultSpec {
     std::int64_t end_ms = 0;
     std::map<SourceIndex, double> offsets_bps;
     double jump_bps = 0.0;
+    double multiplier = 1.0;
     std::int64_t shift_ms = 0;
     std::int64_t spread_ticks = 0;
     std::string variant;

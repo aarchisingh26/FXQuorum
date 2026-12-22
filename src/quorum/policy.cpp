@@ -1,6 +1,7 @@
 #include "fxquorum/quorum/policy.hpp"
 
 #include "fxquorum/pricing/spot.hpp"
+#include "fxquorum/quorum/agreement.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -11,7 +12,7 @@ namespace {
 
 using Mask = unsigned;
 
-bool group_compatible(const CandidateSet& set, Mask mask, std::int64_t agreement_bps) {
+bool group_compatible(const CandidateSet& set, Mask mask, std::int64_t agreement_centi_bps) {
     for (SourceIndex i = 0; i < kSourceCount; ++i) {
         if (!(mask & (1u << i))) {
             continue;
@@ -20,8 +21,8 @@ bool group_compatible(const CandidateSet& set, Mask mask, std::int64_t agreement
             if (!(mask & (1u << j))) {
                 continue;
             }
-            if (!mids_within_bps(set.fresh[i]->quote.twice_mid(), set.fresh[j]->quote.twice_mid(),
-                                 agreement_bps)) {
+            if (!mids_within_centi_bps(set.fresh[i]->quote.twice_mid(),
+                                       set.fresh[j]->quote.twice_mid(), agreement_centi_bps)) {
                 return false;
             }
         }
@@ -108,6 +109,13 @@ CandidateSet collect_candidates(const ProviderTracker& tracker, PairIndex pair, 
 }
 
 SpotDecision evaluate_strict_quorum(const CandidateSet& set, const PairConfig& pair) {
+    return evaluate_strict_quorum(set, pair, static_threshold_centi_bps(pair));
+}
+
+namespace {
+
+SpotDecision strict_decision(const CandidateSet& set, const PairConfig& pair,
+                             std::int64_t agreement_centi_bps) {
     Mask fresh_mask = 0;
     for (SourceIndex s = 0; s < kSourceCount; ++s) {
         if (set.fresh[s]) {
@@ -123,7 +131,7 @@ SpotDecision evaluate_strict_quorum(const CandidateSet& set, const PairConfig& p
     Mask best = 0;
     for (Mask mask = 1; mask < (1u << kSourceCount); ++mask) {
         int size = std::popcount(mask);
-        if (size < 2 || (mask & ~fresh_mask) || !group_compatible(set, mask, pair.agreement_bps)) {
+        if (size < 2 || (mask & ~fresh_mask) || !group_compatible(set, mask, agreement_centi_bps)) {
             continue;
         }
         if (size > best_size) {
@@ -167,6 +175,15 @@ SpotDecision evaluate_strict_quorum(const CandidateSet& set, const PairConfig& p
                    Reason::OutlierRelativeToQuorum, pair);
 }
 
+}
+
+SpotDecision evaluate_strict_quorum(const CandidateSet& set, const PairConfig& pair,
+                                    std::int64_t agreement_centi_bps) {
+    auto d = strict_decision(set, pair, agreement_centi_bps);
+    d.agreement_centi_bps = agreement_centi_bps;
+    return d;
+}
+
 SpotDecision evaluate_single_source(const CandidateSet& set, const PairConfig& pair,
                                     bool allow_failover) {
     std::size_t limit = allow_failover ? kSourceCount : 1;
@@ -180,9 +197,14 @@ SpotDecision evaluate_single_source(const CandidateSet& set, const PairConfig& p
 }
 
 SpotDecision evaluate_spot(SpotPolicy policy, const CandidateSet& set, const PairConfig& pair) {
+    return evaluate_spot(policy, set, pair, static_threshold_centi_bps(pair));
+}
+
+SpotDecision evaluate_spot(SpotPolicy policy, const CandidateSet& set, const PairConfig& pair,
+                           std::int64_t agreement_centi_bps) {
     switch (policy) {
     case SpotPolicy::StrictQuorum:
-        return evaluate_strict_quorum(set, pair);
+        return evaluate_strict_quorum(set, pair, agreement_centi_bps);
     case SpotPolicy::ValidatedSingleFeed:
         return evaluate_single_source(set, pair, false);
     case SpotPolicy::PriorityFailover:

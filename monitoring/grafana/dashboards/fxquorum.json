@@ -991,6 +991,105 @@
           ]
         }
       }
+    },
+    {
+      "id": 105,
+      "type": "row",
+      "title": "Agreement",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Agreement threshold used by the quorum",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fxq-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 67,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fxq-prometheus"
+          },
+          "expr": "fxq_agreement_threshold_bps",
+          "legendFormat": "{{pair}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Decisions without full agreement",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fxq-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 67,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fxq-prometheus"
+          },
+          "expr": "sum by (pair) (rate(fxq_quorum_decisions_total{reason=~\"QUORUM_DEGRADED|AMBIGUOUS_QUORUM|NO_AGREEING_QUORUM\"}[1m]))",
+          "legendFormat": "{{pair}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
     }
   ]
 }

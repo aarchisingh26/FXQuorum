@@ -48,6 +48,7 @@ add_library(fxq_core
     src/validation/validator.cpp
     src/provider/tracker.cpp
     src/quorum/policy.cpp
+    src/quorum/agreement.cpp
     src/engine/engine.cpp
     src/engine/runner.cpp
     src/feed/live_feed.cpp
@@ -116,6 +117,7 @@ if(FXQ_BUILD_TESTS)
         tests/unit/validator_test.cpp
         tests/unit/tracker_test.cpp
         tests/unit/quorum_test.cpp
+        tests/unit/agreement_test.cpp
         tests/unit/engine_test.cpp
         tests/unit/runner_test.cpp
         tests/unit/forward_test.cpp

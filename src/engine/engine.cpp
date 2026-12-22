@@ -7,8 +7,8 @@ namespace fxq {
 Engine::Engine(const Config& config, SpotPolicy policy, std::string instance_id,
                SnapshotStore& store, EngineObserver* observer)
     : config_(config), policy_(policy), instance_id_(std::move(instance_id)), store_(store),
-      observer_(observer), tracker_(config), rates_(config.engine), pairs_(config.pairs.size()),
-      dirty_(config.pairs.size(), false) {
+      observer_(observer), tracker_(config), rates_(config.engine), agreement_(config),
+      pairs_(config.pairs.size()), dirty_(config.pairs.size(), false) {
     for (PairIndex p = 0; p < pairs_.size(); ++p) {
         pairs_[p].spot =
             evaluate_spot(policy_, collect_candidates(tracker_, p, Timestamp{}), config_.pairs[p]);
@@ -21,6 +21,7 @@ Engine::Engine(const Config& config, SpotPolicy policy, std::string instance_id,
 void Engine::apply(const Event& event, Timestamp now) {
     auto started = std::chrono::steady_clock::now();
     dirty_.assign(pairs_.size(), false);
+    accepted_quote_ = nullptr;
     bool all_pairs = handle(event, now, dirty_);
 
     bool changed = false;
@@ -29,6 +30,9 @@ void Engine::apply(const Event& event, Timestamp now) {
         if (dirty_[p] || expired || all_pairs) {
             changed |= reevaluate(p, now);
         }
+    }
+    if (accepted_quote_) {
+        agreement_.observe(*accepted_quote_, now);
     }
     fill_diagnostics(diags_);
     bool diag_change = diags_.size() != last_diags_.size();
@@ -50,42 +54,55 @@ void Engine::apply(const Event& event, Timestamp now) {
 }
 
 bool Engine::handle(const Event& event, Timestamp now, std::vector<bool>& dirty) {
-    return std::visit(
-        Overloaded{
-            [&](const SourceConnected& e) { return tracker_.connect(e.source, e.session_id); },
-            [&](const SourceDisconnected& e) {
-                return tracker_.disconnect(e.source, e.session_id);
-            },
-            [&](const QuoteReceived& e) {
-                auto r = tracker_.on_quote(e.quote, now);
-                if (observer_) {
-                    observer_->on_quote(e.quote.source, e.quote.pair, r.outcome, r.reason);
-                }
-                dirty[e.quote.pair] = r.outcome != Outcome::Ignored;
-                return false;
-            },
-            [&](const QuoteRejected& e) {
-                auto r = tracker_.on_rejected(e, now);
-                if (observer_) {
-                    observer_->on_quote(e.source, e.pair, r.outcome, r.reason);
-                }
-                dirty[e.pair] = r.outcome != Outcome::Ignored;
-                return false;
-            },
-            [&](const RateReceived& e) { return rates_.on_snapshot(e); },
-            [&](const RateRejected& e) { return rates_.on_rejected(e); },
-            [&](const ExpiryTick&) {
-                dirty.assign(dirty.size(), true);
-                return false;
-            },
-        },
-        event);
+    return std::visit(Overloaded{
+                          [&](const SourceConnected& e) {
+                              bool changed = tracker_.connect(e.source, e.session_id);
+                              if (changed) {
+                                  agreement_.reset_source(e.source);
+                              }
+                              return changed;
+                          },
+                          [&](const SourceDisconnected& e) {
+                              bool changed = tracker_.disconnect(e.source, e.session_id);
+                              if (changed) {
+                                  agreement_.reset_source(e.source);
+                              }
+                              return changed;
+                          },
+                          [&](const QuoteReceived& e) {
+                              auto r = tracker_.on_quote(e.quote, now);
+                              if (observer_) {
+                                  observer_->on_quote(e.quote.source, e.quote.pair, r.outcome,
+                                                      r.reason);
+                              }
+                              if (r.outcome == Outcome::Accepted) {
+                                  accepted_quote_ = &e.quote;
+                              }
+                              dirty[e.quote.pair] = r.outcome != Outcome::Ignored;
+                              return false;
+                          },
+                          [&](const QuoteRejected& e) {
+                              auto r = tracker_.on_rejected(e, now);
+                              if (observer_) {
+                                  observer_->on_quote(e.source, e.pair, r.outcome, r.reason);
+                              }
+                              dirty[e.pair] = r.outcome != Outcome::Ignored;
+                              return false;
+                          },
+                          [&](const RateReceived& e) { return rates_.on_snapshot(e); },
+                          [&](const RateRejected& e) { return rates_.on_rejected(e); },
+                          [&](const ExpiryTick&) {
+                              dirty.assign(dirty.size(), true);
+                              return false;
+                          },
+                      },
+                      event);
 }
 
 bool Engine::reevaluate(PairIndex pair, Timestamp now) {
     auto& ps = pairs_[pair];
-    auto decision =
-        evaluate_spot(policy_, collect_candidates(tracker_, pair, now), config_.pairs[pair]);
+    auto decision = evaluate_spot(policy_, collect_candidates(tracker_, pair, now),
+                                  config_.pairs[pair], agreement_.threshold(pair, now).centi_bps);
     if (observer_) {
         observer_->on_decision(pair, decision);
     }

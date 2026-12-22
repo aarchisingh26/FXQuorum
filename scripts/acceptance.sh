@@ -198,6 +198,7 @@ check AC-07 "expired snapshots never served as available" ctest_subset 'Expir'
 check AC-02 "live service: quotes, forwards, read-only API, metrics" live_api
 check AC-04,05,06,09 "replayed faults: degrade, ambiguity, dual failure, rate expiry" fault_behaviour
 check AC-08 "C++ forwards match Python oracle" make verify-python
+check EXT-12 "adaptive agreement: no look-ahead, same safety invariants" ctest_subset '^(Agreement|AgreementConfig|AgreementScenario)\.|Adaptive|S1[24]'
 check AC-10 "byte-identical traces, replays and experiments" replay_reproducible
 check AC-11 "correlated fault limitation visible in results" research_honesty
 if [ "$FAST" = "1" ]; then

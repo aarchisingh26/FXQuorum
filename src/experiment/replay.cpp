@@ -81,6 +81,7 @@ ReplayResult replay_trace(const Config& config, const Trace& trace, SpotPolicy p
                 row.offset_ns = r.processing_ns;
                 row.pair = p;
                 row.version = ps.version;
+                row.agreement_centi_bps = ps.spot.agreement_centi_bps;
                 row.expired_view = ps.spot.available() && now >= ps.spot.valid_until;
                 row.available = ps.spot.available() && !row.expired_view;
                 row.status = row.available ? ps.spot.status : Status::Unavailable;

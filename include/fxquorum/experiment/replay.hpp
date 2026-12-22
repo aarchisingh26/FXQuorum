@@ -19,6 +19,7 @@ struct SampleRow {
     std::int64_t ask = 0;
     std::int64_t valid_until_ns = 0;
     std::uint64_t version = 0;
+    std::int64_t agreement_centi_bps = 0;
     std::array<bool, kSourceCount> contributes{};
     std::array<Reason, kSourceCount> source_reason{};
     bool forward_available = false;

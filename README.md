@@ -46,7 +46,7 @@ A quote's `valid_until` is the earliest expiry among its contributors. Forwards 
 Prerequisites: CMake 3.25+, Ninja, a C++20 compiler with `std::jthread` (tested with clang 18 on Ubuntu 24.04 and Homebrew clang 23 on macOS), Boost 1.83+, nlohmann-json, GoogleTest, prometheus-cpp (core), Python 3.11+. Google Benchmark is needed only for `make release`. On macOS, `brew install llvm cmake ninja boost nlohmann-json googletest google-benchmark prometheus-cpp`; the Makefile picks Homebrew clang, because Apple clang lacks `std::jthread`.
 
 ```sh
-make test          # debug build + 161 tests
+make test          # debug build + 176 tests
 make demo          # starts the service for 20 s and queries it with curl
 make run           # service on 127.0.0.1:8080 with live simulated feeds
 ```
@@ -68,7 +68,7 @@ All endpoints are `GET` only; anything else returns 405.
 | Path | |
 |---|---|
 | `/v1/pairs` | pairs and current status |
-| `/v1/quotes/{BASE}/{QUOTE}` | spot snapshot |
+| `/v1/quotes/{BASE}/{QUOTE}` | spot snapshot, including the agreement threshold used |
 | `/v1/forwards/{BASE}/{QUOTE}?days=N` | theoretical forward, N in 1..365 |
 | `/v1/providers` | per source and pair: state, reason, sequence, age |
 | `/v1/events` | server-sent events: full snapshot on connect, then changes |
@@ -86,7 +86,7 @@ A pair that is `UNAVAILABLE` still returns 200 with `"available":false`, null pr
 
 ## Fault scenarios
 
-`configs/scenarios/` holds 12 deterministic scenarios. Any of them can be generated and replayed:
+`configs/scenarios/` holds 15 deterministic scenarios. Any of them can be generated and replayed:
 
 ```sh
 make replay SCENARIO=frozen-feed SEED=42
@@ -106,6 +106,9 @@ make replay SCENARIO=frozen-feed SEED=42
 | load-stall | ingestion stalls | withdraws, never serves expired prices |
 | mixed-faults | all of the above on 3 pairs, 60 s | |
 | graded-disagreement | widening disagreement with one feed down | threshold sweep |
+| vol-regime | 10× and 40× volatility windows, feed-c drops out, 8 bps outlier | threshold study |
+| stress-correlated | two feeds share a 12 bps error, in a shock and in calm | publishes the wrong price |
+| jitter-feed | one feed alternates ±6 bps every quote | jittering feed excluded |
 
 ## Experiments
 
@@ -115,7 +118,7 @@ make replay SCENARIO=frozen-feed SEED=42
 - strict quorum
 - priority failover
 
-It covers 12 scenarios × 10 seeds, with each source-specific fault rotated across all three feeds so the single-feed baselines aren't favoured: 280 runs and about 1.4 million samples per policy. A published sample counts as bad if it is more than 5 bps from the simulator's latent price, past its contributor expiry, crossed, or breaks the policy's own lineage rule. Python recomputes the counts from raw samples and must match the C++ evaluator exactly.
+It covers the 12 original scenarios × 10 seeds (the three extension scenarios are used by the agreement study below), with each source-specific fault rotated across all three feeds so the single-feed baselines aren't favoured: 280 runs and about 1.4 million samples per policy. A published sample counts as bad if it is more than 5 bps from the simulator's latent price, past its contributor expiry, crossed, or breaks the policy's own lineage rule. Python recomputes the counts from raw samples and must match the C++ evaluator exactly.
 
 ![availability and integrity by scenario and policy](docs/figures/integrity_vs_availability.png)
 
@@ -130,6 +133,27 @@ What the runs show:
 ![price error exceedance](docs/figures/price_error_distribution.png)
 
 These are results on a toy GBM generator with chosen fault sizes. They show how the policies behave on these faults and say nothing about real market rates.
+
+## Extension: volatility-aware agreement threshold
+
+An optional mode (`--agreement adaptive`, or `"agreement": {"mode": "adaptive"}` in the config) replaces the fixed 3 bps agreement threshold with one that follows observed volatility:
+- Each source's EWMA return variance is estimated from its own past quotes.
+- The pair uses the lower median across sources, so one noisy feed can't widen it.
+- The threshold is clamp(4σ√100 ms, 1 bps, 10 bps).
+- The engine updates the estimate only after each decision, so no decision sees later data. A prefix-replay test and a mutation test enforce this.
+
+`make agreement` compares it with static 1-10 bps on all scenarios, plus three new ones: volatility regimes, a correlated fault during a shock, and a feed that jitters to inflate its own volatility. Everything (estimator constants, hypotheses, scenarios) was fixed before the first run.
+
+![adaptive threshold through calm, busy and shock regimes](docs/figures/agreement_timeline.png)
+
+What the study found:
+- **Calm markets:** the threshold sits at 1 bps and rejects an 8 bps outlier that a static 10 bps threshold publishes.
+- **Moderately volatile, healthy markets:** it withdraws 0.027% of samples, against 0.207% for static 3 bps.
+- **Robustness:** a jittering feed cannot widen it. The mean-of-sources ablation is fooled and publishes 21% of prices more than 2 bps off.
+- **News shock (40× volatility):** it widens to the cap and behaves exactly like static 10 bps. Availability rises from 54% to 95%, but every feed lags the true price, so unsafe output rises from 7.7% to 20.5% of samples. Feed disagreement during a shock is a real signal that the price is uncertain, and widening the threshold throws it away.
+- **Overall:** at equal availability a fixed 7-10 bps threshold did as well or better, so adaptive stays opt-in and static 3 bps stays the default.
+
+![availability against integrity for static and adaptive thresholds](docs/figures/agreement_frontier.png)
 
 ## Performance
 

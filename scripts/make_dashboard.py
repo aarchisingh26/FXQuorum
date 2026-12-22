@@ -95,6 +95,14 @@ panels = [
     panel(18, "Threads and SSE subscribers", 16, 59, 8, 7, [
         ('fxq_process{kind="threads"}', "threads"), ("fxq_sse_subscribers", "sse subscribers")
     ]),
+
+    row(105, "Agreement", 66),
+    panel(19, "Agreement threshold used by the quorum", 0, 67, 12, 7,
+          [("fxq_agreement_threshold_bps", "{{pair}}")], unit="none",
+          extra={"min": 0, "decimals": 2, "custom": {"lineInterpolation": "stepAfter"}}),
+    panel(20, "Decisions without full agreement", 12, 67, 12, 7, [
+        ('sum by (pair) (rate(fxq_quorum_decisions_total{reason=~"QUORUM_DEGRADED|AMBIGUOUS_QUORUM|NO_AGREEING_QUORUM"}[1m]))', "{{pair}}")
+    ], unit="ops"),
 ]
 
 dashboard = {

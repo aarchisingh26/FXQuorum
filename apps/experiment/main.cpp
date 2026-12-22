@@ -29,6 +29,8 @@ struct Options {
     double error_threshold_bps = 5.0;
     std::vector<std::int64_t> sweep{1, 2, 3, 5, 10, 15, 20};
     std::vector<unsigned> rotations{0, 1, 2};
+    std::vector<std::string> agreement_variants;
+    std::vector<double> agreement_error_bps{2.0, 5.0};
     unsigned jobs = std::max(1U, std::thread::hardware_concurrency());
 };
 
@@ -36,7 +38,9 @@ void usage(std::ostream& out) {
     out << "usage: fxq_experiment [--config PATH] [--scenario-dir DIR] [--scenarios a,b,...]\n"
            "                      [--seeds 1-10|1,2,3] [--run-id ID] [--out DIR]\n"
            "                      [--error-threshold-bps X] [--sweep 1,2,3,5,10,15,20]\n"
-           "                      [--rotations 0,1,2] [--jobs N]\n";
+           "                      [--rotations 0,1,2] [--jobs N]\n"
+           "                      [--agreement-variants static-3,adaptive,adaptive-mean,...]\n"
+           "                      [--agreement-error-bps 2,5]\n";
 }
 
 std::vector<std::string> split(const std::string& s, char sep) {
@@ -102,6 +106,13 @@ std::optional<Options> parse_args(int argc, char** argv) {
             for (const auto& part : split(v, ',')) {
                 o.rotations.push_back(static_cast<unsigned>(std::stoul(part)));
             }
+        } else if (arg == "--agreement-variants") {
+            o.agreement_variants = split(v, ',');
+        } else if (arg == "--agreement-error-bps") {
+            o.agreement_error_bps.clear();
+            for (const auto& part : split(v, ',')) {
+                o.agreement_error_bps.push_back(std::stod(part));
+            }
         } else if (arg == "--jobs") {
             o.jobs = static_cast<unsigned>(std::max(1, std::stoi(v)));
         } else {
@@ -136,6 +147,110 @@ std::string hex(std::uint64_t v) {
     char buf[17];
     std::snprintf(buf, sizeof buf, "%016llx", static_cast<unsigned long long>(v));
     return buf;
+}
+
+fxq::Config variant_config(const fxq::Config& base, const std::string& name) {
+    fxq::Config c = base;
+    if (name.starts_with("static-")) {
+        auto bps = std::stoll(name.substr(7));
+        if (bps < 1 || bps > 1'000) {
+            throw std::runtime_error("bad agreement variant " + name);
+        }
+        for (auto& pc : c.pairs) {
+            pc.agreement_bps = bps;
+        }
+        return c;
+    }
+    c.agreement.mode = fxq::AgreementMode::Adaptive;
+    if (name == "adaptive") {
+        return c;
+    }
+    if (name == "adaptive-mean") {
+        c.agreement.aggregate = fxq::VolatilityAggregate::Mean;
+        return c;
+    }
+    if (name.starts_with("adaptive-z")) {
+        c.agreement.z = std::stod(name.substr(10));
+        if (c.agreement.z <= 0.0) {
+            throw std::runtime_error("bad agreement variant " + name);
+        }
+        return c;
+    }
+    throw std::runtime_error("unknown agreement variant " + name);
+}
+
+json threshold_summary(std::vector<double> values) {
+    if (values.empty()) {
+        return nullptr;
+    }
+    std::sort(values.begin(), values.end());
+    auto at = [&](double q) {
+        auto idx = static_cast<std::size_t>(q * static_cast<double>(values.size() - 1));
+        return values[idx];
+    };
+    return {{"min", values.front()},
+            {"median", at(0.5)},
+            {"p95", at(0.95)},
+            {"max", values.back()},
+            {"samples", values.size()}};
+}
+
+json agreement_study(const fxq::Config& config, const Options& opt, const fxq::Trace& trace,
+                     bool showcase, std::ostringstream& threshold_csv) {
+    const auto& m = trace.manifest;
+    const std::int64_t warmup_ns = m.warmup_ms * 1'000'000;
+    json variants = json::array();
+    for (const auto& name : opt.agreement_variants) {
+        auto vc = variant_config(config, name);
+        auto result = fxq::run_policy(vc, trace, fxq::ExperimentPolicy::StrictQuorum);
+        json by_error = json::array();
+        for (double bps : opt.agreement_error_bps) {
+            fxq::EvaluationOptions eval;
+            eval.error_threshold_bps = bps;
+            auto e = fxq::evaluate(vc, trace, result, fxq::ExperimentPolicy::StrictQuorum, eval);
+            auto ej = fxq::evaluation_json(e);
+            ej["error_threshold_bps"] = bps;
+            by_error.push_back(std::move(ej));
+        }
+        std::vector<double> all;
+        std::vector<std::vector<double>> per_window(m.faults.size());
+        for (const auto& s : result.samples) {
+            if (s.offset_ns < warmup_ns) {
+                continue;
+            }
+            double t = static_cast<double>(s.agreement_centi_bps) / 100.0;
+            all.push_back(t);
+            std::int64_t ms = s.offset_ns / 1'000'000;
+            for (std::size_t i = 0; i < m.faults.size(); ++i) {
+                const auto& w = m.faults[i];
+                if ((!w.pair || *w.pair == s.pair) && ms >= w.start_ms && ms < w.end_ms) {
+                    per_window[i].push_back(t);
+                }
+            }
+            if (showcase) {
+                threshold_csv << name << ',' << s.offset_ns << ',' << config.pairs[s.pair].symbol
+                              << ',' << (s.available ? 1 : 0) << ',' << fxq::to_string(s.status)
+                              << ',' << s.agreement_centi_bps << ',';
+                if (s.available) {
+                    threshold_csv << s.bid << ',' << s.ask;
+                } else {
+                    threshold_csv << ',';
+                }
+                threshold_csv << '\n';
+            }
+        }
+        json windows = json::array();
+        for (std::size_t i = 0; i < m.faults.size(); ++i) {
+            windows.push_back({{"label", m.faults[i].label},
+                               {"threshold_bps", threshold_summary(per_window[i])}});
+        }
+        variants.push_back({{"variant", name},
+                            {"config_hash", fxq::config_hash(vc)},
+                            {"threshold_bps", threshold_summary(all)},
+                            {"window_thresholds", windows},
+                            {"evaluations", by_error}});
+    }
+    return variants;
 }
 
 struct Job {
@@ -187,6 +302,13 @@ json run_job(const fxq::Config& config, const Options& opt, const Job& job, fxq:
                          {"healthy_windows", healthy}});
     }
 
+    json agreement = nullptr;
+    std::ostringstream threshold_csv;
+    if (!opt.agreement_variants.empty()) {
+        threshold_csv << "variant,offset_ns,pair,available,status,agreement_centi_bps,bid,ask\n";
+        agreement = agreement_study(config, opt, trace, job.showcase, threshold_csv);
+    }
+
     fs::create_directories(dir);
     json source_map = json::object();
     for (fxq::SourceIndex src = 0; src < fxq::kSourceCount; ++src) {
@@ -206,6 +328,17 @@ json run_job(const fxq::Config& config, const Options& opt, const Job& job, fxq:
                  {"policies", policies},
                  {"agreement_sweep", sweep}};
     write_file(dir / "aggregate_metrics.json", metrics.dump(2) + "\n");
+    if (!agreement.is_null()) {
+        json study{{"trace_id", trace.manifest.trace_id},
+                   {"scenario", job.scenario_name},
+                   {"rotation", job.rotation},
+                   {"seed", job.seed},
+                   {"variants", agreement}};
+        write_file(dir / "agreement.json", study.dump(2) + "\n");
+        if (job.showcase) {
+            write_file(dir / "agreement_thresholds.csv", threshold_csv.str());
+        }
+    }
     write_file(dir / "fault_windows.csv", fxq::fault_windows_csv(evaluations));
     if (job.showcase) {
         fxq::write_trace(config, trace, dir);
@@ -323,6 +456,8 @@ int main(int argc, char** argv) {
                       {"healthy_grace_ms", eval.healthy_grace_ms},
                       {"agreement_sweep_bps", opts->sweep},
                       {"fault_rotations", opts->rotations},
+                      {"agreement_variants", opts->agreement_variants},
+                      {"agreement_error_bps", opts->agreement_error_bps},
                       {"scenarios", scenario_list},
                       {"runs", entries}};
         write_file(out / "manifest.json", manifest.dump(2) + "\n");

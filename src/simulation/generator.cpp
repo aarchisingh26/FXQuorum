@@ -31,7 +31,14 @@ public:
         double p = static_cast<double>(sc.start_ticks.at(pair));
         for (std::size_t ms = 0; ms < steps; ++ms) {
             if (ms > 0) {
-                p *= std::exp(sigma * stream.normal() - 0.5 * sigma * sigma);
+                double s = sigma;
+                for (const auto& f : sc.faults) {
+                    if (f.kind == FaultKind::VolatilityRegime && f.applies_to_pair(pair) &&
+                        f.covers(static_cast<std::int64_t>(ms))) {
+                        s *= f.multiplier;
+                    }
+                }
+                p *= std::exp(s * stream.normal() - 0.5 * s * s);
             }
             for (const auto& f : sc.faults) {
                 if (f.kind == FaultKind::Jump && f.applies_to_pair(pair) &&
@@ -267,6 +274,7 @@ private:
             const FaultSpec* future = active(FaultKind::FutureTimestamp, s, p, gen_ms);
             const FaultSpec* wide = active(FaultKind::WideSpread, s, p, gen_ms);
             const FaultSpec* offset = active(FaultKind::PriceOffset, s, p, gen_ms);
+            const FaultSpec* jitter = active(FaultKind::Jitter, s, p, gen_ms);
             prev_ms = gen_ms;
 
             if (dup && last_delivered) {
@@ -284,6 +292,13 @@ private:
                 auto it = offset->offsets_bps.find(s);
                 if (it != offset->offsets_bps.end()) {
                     reference *= 1.0 + it->second / 10'000.0;
+                }
+            }
+            if (jitter) {
+                auto it = jitter->offsets_bps.find(s);
+                if (it != jitter->offsets_bps.end()) {
+                    double sign = k % 2 == 0 ? 1.0 : -1.0;
+                    reference *= 1.0 + sign * it->second / 10'000.0;
                 }
             }
             auto mid = static_cast<std::int64_t>(std::llround(reference + noise_draw));

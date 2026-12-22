@@ -66,10 +66,20 @@ double reference(const Run& r, std::int64_t offset_ns, PairIndex pair) {
     return 0.0;
 }
 
-const std::vector<std::string> kAll{"healthy",          "frozen-feed",      "outlier-feed",
-                                    "dual-failure",     "ambiguous-quorum", "sequence-faults",
-                                    "correlated-fault", "rate-expiry",      "volatile-move",
-                                    "load-stall",       "mixed-faults"};
+const std::vector<std::string> kAll{"healthy",          "frozen-feed",       "outlier-feed",
+                                    "dual-failure",     "ambiguous-quorum",  "sequence-faults",
+                                    "correlated-fault", "rate-expiry",       "volatile-move",
+                                    "load-stall",       "mixed-faults",      "graded-disagreement",
+                                    "vol-regime",       "stress-correlated", "jitter-feed"};
+
+const Config& adaptive_config() {
+    static Config c = [] {
+        Config a = default_config();
+        a.agreement.mode = AgreementMode::Adaptive;
+        return a;
+    }();
+    return c;
+}
 
 }
 
@@ -425,4 +435,54 @@ TEST(PolicyComparison, NaiveServesFrozenFeedPastExpiry) {
                  ExperimentPolicy::ValidatedSingleFeed, {});
     EXPECT_EQ(validated.whole_run.stale_violations, 0u);
     EXPECT_LT(validated.whole_run.available + 250, validated.whole_run.eligible);
+}
+
+TEST(Scenarios, AdaptiveAgreementKeepsTheSameSafetyInvariants) {
+    for (const auto& name : kAll) {
+        auto adaptive = replay_trace(adaptive_config(), run(name).trace, SpotPolicy::StrictQuorum);
+        ASSERT_EQ(adaptive.samples.size(), run(name).result.samples.size()) << name;
+        for (const auto& s : adaptive.samples) {
+            ASSERT_GE(s.agreement_centi_bps, 100) << name;
+            ASSERT_LE(s.agreement_centi_bps, 1'000) << name;
+            if (!s.available) {
+                continue;
+            }
+            int n = s.contributes[0] + s.contributes[1] + s.contributes[2];
+            ASSERT_GE(n, 2) << name << " t=" << s.offset_ns;
+            ASSERT_LT(s.bid, s.ask) << name;
+            ASSERT_GT(s.valid_until_ns, s.offset_ns) << name;
+        }
+    }
+}
+
+TEST(Scenarios, S14JitteringFeedNeverJoinsATwoSourceQuorum) {
+    const auto adaptive =
+        replay_trace(adaptive_config(), run("jitter-feed").trace, SpotPolicy::StrictQuorum);
+    for (const auto* result : {&run("jitter-feed").result, &adaptive}) {
+        for (const auto& s : result->samples) {
+            if (s.pair == 0 && s.offset_ns >= 8'500 * kMs && s.offset_ns < 11'500 * kMs) {
+                ASSERT_FALSE(s.available && s.contributes[1]) << s.offset_ns / kMs;
+            }
+        }
+    }
+}
+
+TEST(Scenarios, S12AdaptiveThresholdTracksTheVolatilityRegime) {
+    auto adaptive =
+        replay_trace(adaptive_config(), run("vol-regime").trace, SpotPolicy::StrictQuorum);
+    std::int64_t calm = 0;
+    std::int64_t shock = 0;
+    for (const auto& s : adaptive.samples) {
+        if (s.pair != 0) {
+            continue;
+        }
+        if (s.offset_ns >= 3'000 * kMs && s.offset_ns < 7'000 * kMs) {
+            calm = std::max(calm, s.agreement_centi_bps);
+        }
+        if (s.offset_ns >= 20'000 * kMs && s.offset_ns < 22'000 * kMs) {
+            shock = std::max(shock, s.agreement_centi_bps);
+        }
+    }
+    EXPECT_EQ(calm, 100);
+    EXPECT_EQ(shock, 1'000);
 }

@@ -65,7 +65,7 @@ bool window_applies(const FaultWindow& w, PairIndex pair) {
 }
 
 bool is_source_fault(const FaultWindow& w) {
-    return w.kind != "jump" && w.kind != "rate_freeze";
+    return w.kind != "jump" && w.kind != "rate_freeze" && w.kind != "volatility_regime";
 }
 
 std::int64_t scored_end_ms(const FaultWindow& w, const EvaluationOptions& opt) {
@@ -163,8 +163,8 @@ PolicyEvaluation evaluate(const Config& config, const Trace& trace, const Replay
         for (SourceIndex src = 0; src < kSourceCount; ++src) {
             bool labeled = false;
             for (const auto& w : m.faults) {
-                if (w.kind == "price_offset" && window_applies(w, s.pair) && t_ms >= w.start_ms &&
-                    t_ms < w.end_ms &&
+                if ((w.kind == "price_offset" || w.kind == "jitter") && window_applies(w, s.pair) &&
+                    t_ms >= w.start_ms && t_ms < w.end_ms &&
                     std::find(w.sources.begin(), w.sources.end(), src) != w.sources.end()) {
                     labeled = true;
                 }

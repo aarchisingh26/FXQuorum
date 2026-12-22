@@ -67,6 +67,20 @@ public:
         return s;
     }
 
+    double number(const std::string& key, double lo, double hi) {
+        const json& v = at(key);
+        if (!v.is_number()) {
+            fail_key(key, "must be a number");
+        }
+        auto x = v.get<double>();
+        if (!(x >= lo && x <= hi)) {
+            fail_key(key, "must be between " + std::to_string(lo) + " and " + std::to_string(hi));
+        }
+        return x;
+    }
+
+    bool has(const std::string& key) const { return node_.contains(key); }
+
     Section child(const std::string& key) { return Section(at(key), path_ + "." + key); }
 
     void finish() const {
@@ -218,6 +232,53 @@ HttpConfig read_http(Section s) {
     return h;
 }
 
+AgreementConfig read_agreement(Section s) {
+    AgreementConfig a;
+    auto mode = s.text("mode");
+    if (mode == "adaptive") {
+        a.mode = AgreementMode::Adaptive;
+    } else if (mode != "static") {
+        s.fail_key("mode", "must be static or adaptive");
+    }
+    if (s.has("z")) {
+        a.z = s.number("z", 0.1, 100.0);
+    }
+    if (s.has("horizon_ms")) {
+        a.horizon = s.millis("horizon_ms", 60'000);
+    }
+    if (s.has("floor_bps")) {
+        a.floor_bps = s.number("floor_bps", 0.01, 1'000.0);
+    }
+    if (s.has("cap_bps")) {
+        a.cap_bps = s.number("cap_bps", 0.01, 1'000.0);
+    }
+    if (s.has("half_life_ms")) {
+        a.half_life = s.millis("half_life_ms", 3'600'000);
+    }
+    if (s.has("warmup_returns")) {
+        a.warmup_returns = static_cast<int>(s.integer("warmup_returns", 1, 100'000));
+    }
+    if (s.has("max_quiet_ms")) {
+        a.max_quiet = s.millis("max_quiet_ms", 3'600'000);
+    }
+    if (s.has("max_return_gap_ms")) {
+        a.max_return_gap = s.millis("max_return_gap_ms", 3'600'000);
+    }
+    if (s.has("aggregate")) {
+        auto agg = s.text("aggregate");
+        if (agg == "mean") {
+            a.aggregate = VolatilityAggregate::Mean;
+        } else if (agg != "lower_median") {
+            s.fail_key("aggregate", "must be lower_median or mean");
+        }
+    }
+    if (a.floor_bps > a.cap_bps) {
+        s.fail_key("floor_bps", "must not exceed cap_bps");
+    }
+    s.finish();
+    return a;
+}
+
 SimulationConfig read_simulation(Section s) {
     SimulationConfig sim;
     sim.seed = s.unsigned_integer("seed");
@@ -285,6 +346,9 @@ Config parse_config(std::string_view text) {
     c.pricing = read_pricing(top.child("pricing"));
     c.http = read_http(top.child("http"));
     c.simulation = read_simulation(top.child("simulation"));
+    if (top.has("agreement")) {
+        c.agreement = read_agreement(top.child("agreement"));
+    }
     top.finish();
 
     if (c.simulation.quote_interval >= c.engine.max_source_age ||

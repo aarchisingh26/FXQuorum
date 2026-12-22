@@ -1,0 +1,10 @@
+{
+  "name": "stress-correlated",
+  "description": "S13: feed-a and feed-b share a +12 bps error once during a 40x volatility shock (8-10 s) and once in a calm market (14-16 s)",
+  "duration_ms": 20000,
+  "faults": [
+    {"kind": "volatility_regime", "label": "shock-40x", "multiplier": 40, "start_ms": 6000, "end_ms": 12000},
+    {"kind": "price_offset", "label": "correlated-12bps-shock", "offsets_bps": {"feed-a": 12, "feed-b": 12}, "start_ms": 8000, "end_ms": 10000},
+    {"kind": "price_offset", "label": "correlated-12bps-calm", "offsets_bps": {"feed-a": 12, "feed-b": 12}, "start_ms": 14000, "end_ms": 16000}
+  ]
+}

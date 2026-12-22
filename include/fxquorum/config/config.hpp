@@ -43,6 +43,22 @@ struct EngineConfig {
     std::size_t max_frame_bytes = 0;
 };
 
+enum class AgreementMode : std::uint8_t { Static, Adaptive };
+enum class VolatilityAggregate : std::uint8_t { LowerMedian, Mean };
+
+struct AgreementConfig {
+    AgreementMode mode = AgreementMode::Static;
+    double z = 4.0;
+    Millis horizon{100};
+    double floor_bps = 1.0;
+    double cap_bps = 10.0;
+    Millis half_life{2'000};
+    int warmup_returns = 20;
+    Millis max_quiet{2'000};
+    Millis max_return_gap{1'000};
+    VolatilityAggregate aggregate = VolatilityAggregate::LowerMedian;
+};
+
 struct PricingConfig {
     std::vector<int> tenors_days;
     std::int64_t rate_min = 0;
@@ -69,6 +85,7 @@ struct Config {
     PricingConfig pricing;
     HttpConfig http;
     SimulationConfig simulation;
+    AgreementConfig agreement;
 
     const PairConfig* find_pair(std::string_view symbol) const;
     std::optional<std::size_t> pair_index(std::string_view symbol) const;

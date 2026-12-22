@@ -94,8 +94,8 @@ BENCHMARK(BM_ForwardPrice);
 
 class WarmEngine {
 public:
-    explicit WarmEngine(EngineObserver* observer = nullptr)
-        : engine_(config(), SpotPolicy::StrictQuorum, "bench", store_, observer) {
+    explicit WarmEngine(EngineObserver* observer = nullptr, const Config& cfg = config())
+        : engine_(cfg, SpotPolicy::StrictQuorum, "bench", store_, observer) {
         for (SourceIndex s = 0; s < kSourceCount; ++s) {
             engine_.apply(SourceConnected{s, session(s), at_us(0)}, at_us(0));
         }
@@ -135,11 +135,21 @@ private:
     std::array<std::array<std::uint64_t, 8>, kSourceCount> seq_{};
 };
 
+const Config& adaptive_config() {
+    static Config c = [] {
+        Config a = config();
+        a.agreement.mode = AgreementMode::Adaptive;
+        return a;
+    }();
+    return c;
+}
+
 void BM_EngineQuote(benchmark::State& state) {
     bool moving = state.range(0) != 0;
     bool observed = state.range(1) != 0;
+    bool adaptive = state.range(2) != 0;
     Metrics metrics(config());
-    WarmEngine engine(observed ? &metrics : nullptr);
+    WarmEngine engine(observed ? &metrics : nullptr, adaptive ? adaptive_config() : config());
     std::int64_t i = 0;
     AllocMeter meter(state);
     for (auto _ : state) {
@@ -150,9 +160,10 @@ void BM_EngineQuote(benchmark::State& state) {
     }
     state.SetItemsProcessed(state.iterations());
     state.SetLabel(std::string(moving ? "price moves" : "price steady") +
-                   (observed ? ", metrics observer" : ", no observer"));
+                   (observed ? ", metrics observer" : ", no observer") +
+                   (adaptive ? ", adaptive agreement" : ""));
 }
-BENCHMARK(BM_EngineQuote)->Args({0, 0})->Args({1, 0})->Args({1, 1});
+BENCHMARK(BM_EngineQuote)->Args({0, 0, 0})->Args({1, 0, 0})->Args({1, 1, 0})->Args({1, 1, 1});
 
 void BM_EngineTick(benchmark::State& state) {
     WarmEngine engine;

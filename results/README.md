@@ -29,3 +29,4 @@ results/bench/
   profile-*.txt                 sampled call trees
 ```
 
+`make agreement` writes `results/agreement-study/`: the same run layout, plus per run `agreement.json` (every variant evaluated at 2 and 5 bps, and threshold summaries per window). Showcase runs also get `agreement_thresholds.csv` (per sample: variant, availability, threshold, bid, ask). Top level: `README.md`, `agreement_comparison.csv`, `agreement_windows.csv`, `agreement_summary.json`, `agreement_timeline.png`, `agreement_frontier.png`.

@@ -36,6 +36,7 @@ struct SpotDecision {
     std::int64_t ask = 0;
     Timestamp valid_until{};
     std::size_t fresh_count = 0;
+    std::int64_t agreement_centi_bps = 0;
     std::vector<Contributor> contributors;
     std::vector<Exclusion> excluded;
 
@@ -51,8 +52,12 @@ struct CandidateSet {
 CandidateSet collect_candidates(const ProviderTracker& tracker, PairIndex pair, Timestamp now);
 
 SpotDecision evaluate_strict_quorum(const CandidateSet& set, const PairConfig& pair);
+SpotDecision evaluate_strict_quorum(const CandidateSet& set, const PairConfig& pair,
+                                    std::int64_t agreement_centi_bps);
 SpotDecision evaluate_single_source(const CandidateSet& set, const PairConfig& pair,
                                     bool allow_failover);
 SpotDecision evaluate_spot(SpotPolicy policy, const CandidateSet& set, const PairConfig& pair);
+SpotDecision evaluate_spot(SpotPolicy policy, const CandidateSet& set, const PairConfig& pair,
+                           std::int64_t agreement_centi_bps);
 
 }

@@ -3,6 +3,7 @@
 #include "fxquorum/engine/observer.hpp"
 #include "fxquorum/engine/snapshot.hpp"
 #include "fxquorum/provider/tracker.hpp"
+#include "fxquorum/quorum/agreement.hpp"
 
 #include <memory>
 #include <vector>
@@ -20,6 +21,7 @@ public:
 
     const ProviderTracker& tracker() const { return tracker_; }
     const RateBook& rates() const { return rates_; }
+    const AgreementEstimator& agreement() const { return agreement_; }
     const Config& config() const { return config_; }
     SpotPolicy policy() const { return policy_; }
     std::uint64_t revision() const { return revision_; }
@@ -46,6 +48,8 @@ private:
     EngineObserver* observer_;
     ProviderTracker tracker_;
     RateBook rates_;
+    AgreementEstimator agreement_;
+    const Quote* accepted_quote_ = nullptr;
     std::vector<PairState> pairs_;
     std::vector<ProviderDiag> last_diags_;
     std::vector<ProviderDiag> diags_;

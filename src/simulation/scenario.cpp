@@ -16,7 +16,7 @@ namespace {
 
 using nlohmann::json;
 
-constexpr std::array<std::pair<FaultKind, std::string_view>, 13> kFaultNames{{
+constexpr std::array<std::pair<FaultKind, std::string_view>, 15> kFaultNames{{
     {FaultKind::Freeze, "freeze"},
     {FaultKind::Disconnect, "disconnect"},
     {FaultKind::StaleTimestamp, "stale_timestamp"},
@@ -30,6 +30,8 @@ constexpr std::array<std::pair<FaultKind, std::string_view>, 13> kFaultNames{{
     {FaultKind::RateFreeze, "rate_freeze"},
     {FaultKind::Stall, "stall"},
     {FaultKind::Jump, "jump"},
+    {FaultKind::VolatilityRegime, "volatility_regime"},
+    {FaultKind::Jitter, "jitter"},
 }};
 
 [[noreturn]] void fail(const std::string& where, const std::string& msg) {
@@ -76,7 +78,7 @@ FaultSpec read_fault(const json& j, const Config& config, const Scenario& sc,
                      const std::string& where) {
     only_keys(j, where,
               {"kind", "label", "source", "sources", "pair", "start_ms", "end_ms", "offsets_bps",
-               "jump_bps", "shift_ms", "spread_ticks", "variant"});
+               "jump_bps", "multiplier", "shift_ms", "spread_ticks", "variant"});
     FaultSpec f;
     auto kind = j.find("kind");
     if (kind == j.end() || !kind->is_string()) {
@@ -118,6 +120,12 @@ FaultSpec read_fault(const json& j, const Config& config, const Scenario& sc,
         }
         f.jump_bps = jb->get<double>();
     }
+    if (auto m = j.find("multiplier"); m != j.end()) {
+        if (!m->is_number() || m->get<double>() <= 0.0 || m->get<double>() > 1'000.0) {
+            fail(where + ".multiplier", "must be a number in (0, 1000]");
+        }
+        f.multiplier = m->get<double>();
+    }
     if (auto o = j.find("offsets_bps"); o != j.end()) {
         if (!o->is_object()) {
             fail(where + ".offsets_bps", "must map source ids to numbers");
@@ -132,14 +140,19 @@ FaultSpec read_fault(const json& j, const Config& config, const Scenario& sc,
     }
 
     bool needs_source = f.kind != FaultKind::RateFreeze && f.kind != FaultKind::Stall &&
-                        f.kind != FaultKind::Jump && f.kind != FaultKind::PriceOffset;
+                        f.kind != FaultKind::Jump && f.kind != FaultKind::PriceOffset &&
+                        f.kind != FaultKind::Jitter && f.kind != FaultKind::VolatilityRegime;
     if (needs_source && f.sources.empty()) {
         fail(where, "fault needs a source");
     }
-    if (f.kind == FaultKind::PriceOffset && f.offsets_bps.empty()) {
-        fail(where, "price_offset needs offsets_bps");
+    bool offsets_kind = f.kind == FaultKind::PriceOffset || f.kind == FaultKind::Jitter;
+    if (offsets_kind && f.offsets_bps.empty()) {
+        fail(where, std::string(named->second) + " needs offsets_bps");
     }
-    if (f.kind == FaultKind::PriceOffset && f.sources.empty()) {
+    if (f.kind == FaultKind::VolatilityRegime && j.find("multiplier") == j.end()) {
+        fail(where, "volatility_regime needs multiplier");
+    }
+    if (offsets_kind && f.sources.empty()) {
         for (const auto& [s, _] : f.offsets_bps) {
             f.sources.push_back(s);
         }

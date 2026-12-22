@@ -50,6 +50,18 @@ std::string config_hash(const Config& c) {
     }
     j["tenors"] = c.pricing.tenors_days;
     j["rate_bounds"] = {c.pricing.rate_min, c.pricing.rate_max};
+    if (c.agreement.mode == AgreementMode::Adaptive) {
+        const auto& a = c.agreement;
+        j["agreement"] = {a.z,
+                          a.horizon.count(),
+                          a.floor_bps,
+                          a.cap_bps,
+                          a.half_life.count(),
+                          a.warmup_returns,
+                          a.max_quiet.count(),
+                          a.max_return_gap.count(),
+                          a.aggregate == VolatilityAggregate::Mean ? "mean" : "lower_median"};
+    }
     char buf[32];
     std::snprintf(buf, sizeof buf, "fnv1a64:%016llx",
                   static_cast<unsigned long long>(fnv1a64(j.dump())));

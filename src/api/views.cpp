@@ -70,6 +70,9 @@ json spot_json(const Config& config, const SnapshotBundle& bundle, const PairSna
         {"configured_source_count", config.engine.sources.size()},
         {"fresh_candidate_count", is_expired ? 0 : d.fresh_count},
         {"quorum_size", available ? d.contributors.size() : 0},
+        {"agreement_threshold_bps", d.agreement_centi_bps > 0
+                                        ? json(static_cast<double>(d.agreement_centi_bps) / 100.0)
+                                        : json(nullptr)},
         {"contributors", std::move(contributors)},
         {"excluded", std::move(excluded)},
         {"reason", to_string(is_expired ? Reason::SnapshotExpired : d.reason)},

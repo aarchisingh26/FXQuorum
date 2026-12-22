@@ -1,0 +1,15 @@
+{
+  "name": "vol-regime",
+  "description": "S12: calm market with a busy period (10x volatility, 8-14 s) and a news shock (40x, 18-22 s); feed-c drops out twice and feed-b carries an 8 bps error in calm, busy, shock and full-quorum windows",
+  "duration_ms": 30000,
+  "faults": [
+    {"kind": "volatility_regime", "label": "busy-10x", "multiplier": 10, "start_ms": 8000, "end_ms": 14000},
+    {"kind": "volatility_regime", "label": "shock-40x", "multiplier": 40, "start_ms": 18000, "end_ms": 22000},
+    {"kind": "disconnect", "label": "c-down-early", "source": "feed-c", "start_ms": 4000, "end_ms": 11000},
+    {"kind": "disconnect", "label": "c-down-shock", "source": "feed-c", "start_ms": 17000, "end_ms": 21000},
+    {"kind": "price_offset", "label": "b-8bps-calm-degraded", "offsets_bps": {"feed-b": 8}, "start_ms": 5000, "end_ms": 7000},
+    {"kind": "price_offset", "label": "b-8bps-busy-degraded", "offsets_bps": {"feed-b": 8}, "start_ms": 9000, "end_ms": 10500},
+    {"kind": "price_offset", "label": "b-8bps-shock-degraded", "offsets_bps": {"feed-b": 8}, "start_ms": 19000, "end_ms": 20500},
+    {"kind": "price_offset", "label": "b-8bps-calm-full", "offsets_bps": {"feed-b": 8}, "start_ms": 24000, "end_ms": 26000}
+  ]
+}

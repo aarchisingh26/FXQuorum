@@ -53,13 +53,15 @@ struct Options {
     std::optional<std::uint64_t> seed;
     std::string instance_id = "local";
     std::optional<std::string> listen;
+    std::optional<std::string> agreement;
     bool quiet = false;
     bool chaos = false;
 };
 
 void usage(std::ostream& out) {
     out << "usage: fxquorum [--config PATH] [--check-config] [--duration-ms N] [--seed N]\n"
-           "                [--instance-id ID] [--listen HOST:PORT] [--quiet] [--chaos]\n";
+           "                [--instance-id ID] [--listen HOST:PORT] [--agreement static|adaptive]\n"
+           "                [--quiet] [--chaos]\n";
 }
 
 std::optional<Options> parse_args(int argc, char** argv) {
@@ -99,6 +101,8 @@ std::optional<Options> parse_args(int argc, char** argv) {
                 o.instance_id = *v;
             } else if (arg == "--listen") {
                 o.listen = *v;
+            } else if (arg == "--agreement" && (*v == "static" || *v == "adaptive")) {
+                o.agreement = *v;
             } else {
                 return std::nullopt;
             }
@@ -146,6 +150,10 @@ int main(int argc, char** argv) {
     } catch (const fxq::ConfigError& e) {
         std::cerr << "config error: " << e.what() << "\n";
         return 1;
+    }
+    if (opts->agreement) {
+        config.agreement.mode = *opts->agreement == "adaptive" ? fxq::AgreementMode::Adaptive
+                                                               : fxq::AgreementMode::Static;
     }
     std::cout << "config ok: " << fxq::describe(config) << "\n";
     if (opts->check_only) {
@@ -232,7 +240,9 @@ int main(int argc, char** argv) {
     logger.log(fxq::LogLevel::Info, "engine_started",
                {{"instance", opts->instance_id},
                 {"listen", config.http.host + ":" + std::to_string(server.port())},
-                {"config", fxq::describe(config)}});
+                {"config", fxq::describe(config)},
+                {"agreement",
+                 config.agreement.mode == fxq::AgreementMode::Adaptive ? "adaptive" : "static"}});
     runner.start();
     feeds.start();
 
