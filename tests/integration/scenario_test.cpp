@@ -1,4 +1,5 @@
 #include "../unit/test_support.hpp"
+#include "fxquorum/experiment/evaluate.hpp"
 #include "fxquorum/experiment/replay.hpp"
 #include "fxquorum/simulation/trace.hpp"
 
@@ -346,4 +347,82 @@ TEST(Scenarios, S10MixedRunCoversAllPairsAndReplaysIdentically) {
         ASSERT_EQ(sample_csv_row(default_config(), "x", again.samples[i]),
                   sample_csv_row(default_config(), "x", r.result.samples[i]));
     }
+}
+
+TEST(Scenarios, S11GradedDisagreementWithdrawsBeyondAgreementThreshold) {
+    const auto& r = run("graded-disagreement");
+    for (const auto* s : window(r, 2'100, 4'000)) {
+        EXPECT_TRUE(s->available) << s->offset_ns;
+        EXPECT_EQ(s->contributes, members({0, 1}));
+    }
+    for (const auto* s : window(r, 4'100, 14'000)) {
+        EXPECT_FALSE(s->available) << s->offset_ns;
+        EXPECT_EQ(s->reason, Reason::NoAgreeingQuorum) << s->offset_ns;
+    }
+    for (const auto* s : window(r, 15'200, 16'000)) {
+        EXPECT_EQ(s->status, Status::Healthy);
+    }
+}
+
+TEST(FaultRotation, MovesSourcesAndOffsetsAndKeepsSourceFreeScenarios) {
+    auto outlier = rotate_sources(scenario("outlier-feed"), 2);
+    ASSERT_EQ(outlier.faults.size(), 1u);
+    EXPECT_EQ(outlier.name, "outlier-feed-rot2");
+    ASSERT_EQ(outlier.faults[0].offsets_bps.size(), 1u);
+    EXPECT_EQ(outlier.faults[0].offsets_bps.begin()->first, 0);
+    auto dual = rotate_sources(scenario("dual-failure"), 1);
+    EXPECT_EQ(dual.faults[0].sources, std::vector<SourceIndex>{2});
+    EXPECT_EQ(dual.faults[1].sources, std::vector<SourceIndex>{0});
+    EXPECT_EQ(rotate_sources(scenario("dual-failure"), 3).name, "dual-failure");
+    EXPECT_TRUE(has_source_faults(scenario("correlated-fault")));
+    EXPECT_FALSE(has_source_faults(scenario("healthy")));
+    EXPECT_FALSE(has_source_faults(scenario("load-stall")));
+}
+
+TEST(PolicyComparison, QuorumRejectsOutlierThatSingleFeedPoliciesServe) {
+    auto trace =
+        generate_trace(default_config(), rotate_sources(scenario("outlier-feed"), 2), 7, origin());
+    auto bad = [&](ExperimentPolicy p) {
+        auto e = evaluate(default_config(), trace, run_policy(default_config(), trace, p), p, {});
+        return e.whole_run;
+    };
+    auto strict = bad(ExperimentPolicy::StrictQuorum);
+    EXPECT_EQ(strict.bad_available, 0u);
+    EXPECT_EQ(strict.available, strict.eligible);
+    for (auto p : {ExperimentPolicy::NaiveSingleFeed, ExperimentPolicy::ValidatedSingleFeed,
+                   ExperimentPolicy::PriorityFailover}) {
+        auto c = bad(p);
+        EXPECT_GT(c.error_violations, 250u) << to_string(p);
+        EXPECT_EQ(c.stale_violations, 0u) << to_string(p);
+    }
+}
+
+TEST(PolicyComparison, FailoverStaysUpThroughDualFailureWhereQuorumWithdraws) {
+    auto trace = generate_trace(default_config(), scenario("dual-failure"), 7, origin());
+    auto counts = [&](ExperimentPolicy p) {
+        return evaluate(default_config(), trace, run_policy(default_config(), trace, p), p, {})
+            .whole_run;
+    };
+    auto strict = counts(ExperimentPolicy::StrictQuorum);
+    auto failover = counts(ExperimentPolicy::PriorityFailover);
+    EXPECT_EQ(failover.available, failover.eligible);
+    EXPECT_EQ(failover.bad_available, 0u);
+    EXPECT_LT(strict.available + 290, strict.eligible);
+    EXPECT_EQ(strict.bad_available, 0u);
+}
+
+TEST(PolicyComparison, NaiveServesFrozenFeedPastExpiry) {
+    auto trace =
+        generate_trace(default_config(), rotate_sources(scenario("frozen-feed"), 1), 7, origin());
+    auto naive = evaluate(default_config(), trace,
+                          run_policy(default_config(), trace, ExperimentPolicy::NaiveSingleFeed),
+                          ExperimentPolicy::NaiveSingleFeed, {});
+    EXPECT_EQ(naive.whole_run.available, naive.whole_run.eligible);
+    EXPECT_GT(naive.whole_run.stale_violations, 250u);
+    auto validated =
+        evaluate(default_config(), trace,
+                 run_policy(default_config(), trace, ExperimentPolicy::ValidatedSingleFeed),
+                 ExperimentPolicy::ValidatedSingleFeed, {});
+    EXPECT_EQ(validated.whole_run.stale_violations, 0u);
+    EXPECT_LT(validated.whole_run.available + 250, validated.whole_run.eligible);
 }

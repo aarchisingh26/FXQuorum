@@ -1,0 +1,14 @@
+{
+  "name": "graded-disagreement",
+  "description": "S11: feed-c is down, feed-b drifts from feed-a in 2 s steps of 2, 4, 6, 8, 12 and 16 bps; probes the agreement threshold",
+  "duration_ms": 16000,
+  "faults": [
+    {"kind": "disconnect", "source": "feed-c", "start_ms": 1000, "end_ms": 15000},
+    {"kind": "price_offset", "label": "drift-2bps", "offsets_bps": {"feed-b": 2}, "start_ms": 2000, "end_ms": 4000},
+    {"kind": "price_offset", "label": "drift-4bps", "offsets_bps": {"feed-b": 4}, "start_ms": 4000, "end_ms": 6000},
+    {"kind": "price_offset", "label": "drift-6bps", "offsets_bps": {"feed-b": 6}, "start_ms": 6000, "end_ms": 8000},
+    {"kind": "price_offset", "label": "drift-8bps", "offsets_bps": {"feed-b": 8}, "start_ms": 8000, "end_ms": 10000},
+    {"kind": "price_offset", "label": "drift-12bps", "offsets_bps": {"feed-b": 12}, "start_ms": 10000, "end_ms": 12000},
+    {"kind": "price_offset", "label": "drift-16bps", "offsets_bps": {"feed-b": 16}, "start_ms": 12000, "end_ms": 14000}
+  ]
+}

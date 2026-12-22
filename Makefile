@@ -42,6 +42,7 @@ help:
 	@echo "  replay         SCENARIO=frozen-feed SEED=42: generate a trace and replay it"
 	@echo "  sanitize       build and test with ASan + UBSan"
 	@echo "  race           build and test with TSan"
+	@echo "  experiment     all scenarios x seeds x policies, then reports in results/RUN_ID"
 	@echo "  verify-python  oracle unit tests and golden fixture check"
 	@echo "  golden         regenerate tests/golden/forwards.json from the oracle"
 	@echo "  clean          remove build directories"
@@ -105,8 +106,15 @@ $(VENV)/bin/python: python/requirements.txt
 	$(VENV)/bin/pip install -q -r python/requirements.txt
 	touch $(VENV)/bin/python
 
-verify-python: $(VENV)/bin/python
-	$(VENV)/bin/python -m pytest -q python/tests
+RUN_ID ?= policy-comparison
+SEEDS ?= 1-10
+
+experiment: release $(VENV)/bin/python
+	./build/release/fxq_experiment --config configs/default.json --run-id $(RUN_ID) --seeds $(SEEDS)
+	$(VENV)/bin/python python/analyze.py results/$(RUN_ID)
+
+verify-python: $(VENV)/bin/python build
+	FXQ_EXPERIMENT_BIN=build/debug/fxq_experiment $(VENV)/bin/python -m pytest -q python/tests
 	$(VENV)/bin/python python/fx_oracle.py --check tests/golden/forwards.json
 
 golden: $(VENV)/bin/python

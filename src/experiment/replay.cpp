@@ -111,20 +111,20 @@ ReplayResult replay_trace(const Config& config, const Trace& trace, SpotPolicy p
 }
 
 std::string samples_csv_header() {
-    return "policy,offset_ms,pair,status,reason,available,expired_view,bid,ask,mid_ticks_x2,"
-           "valid_until_ms,version,contrib_a,contrib_b,contrib_c,reason_a,reason_b,reason_c,"
+    return "policy,offset_ns,pair,status,reason,available,expired_view,bid,ask,mid_ticks_x2,"
+           "valid_until_ns,version,contrib_a,contrib_b,contrib_c,reason_a,reason_b,reason_c,"
            "forward_available,forward_reason";
 }
 
 std::string sample_csv_row(const Config& config, const std::string& policy, const SampleRow& r) {
     const auto& pc = config.pairs[r.pair];
     std::ostringstream out;
-    out << policy << ',' << static_cast<double>(r.offset_ns) / 1e6 << ',' << pc.symbol << ','
-        << to_string(r.status) << ',' << to_string(r.reason) << ',' << (r.available ? 1 : 0) << ','
-        << (r.expired_view ? 1 : 0) << ',';
+    out << policy << ',' << r.offset_ns << ',' << pc.symbol << ',' << to_string(r.status) << ','
+        << to_string(r.reason) << ',' << (r.available ? 1 : 0) << ',' << (r.expired_view ? 1 : 0)
+        << ',';
     if (r.available) {
         out << format_decimal(r.bid, pc.decimals) << ',' << format_decimal(r.ask, pc.decimals)
-            << ',' << (r.bid + r.ask) << ',' << static_cast<double>(r.valid_until_ns) / 1e6;
+            << ',' << (r.bid + r.ask) << ',' << r.valid_until_ns;
     } else {
         out << ",,,";
     }

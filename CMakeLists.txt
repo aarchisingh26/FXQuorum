@@ -80,19 +80,24 @@ add_library(fxq_simulation
 )
 target_link_libraries(fxq_simulation PUBLIC fxq_core PRIVATE fxq_warnings)
 
-add_library(fxq_experiment
+add_library(fxq_research
     src/experiment/replay.cpp
+    src/experiment/naive.cpp
+    src/experiment/evaluate.cpp
 )
-target_link_libraries(fxq_experiment PUBLIC fxq_core fxq_simulation PRIVATE fxq_warnings)
+target_link_libraries(fxq_research PUBLIC fxq_core fxq_simulation PRIVATE fxq_warnings)
 
 add_executable(fxq_simulator apps/simulator/main.cpp)
 target_link_libraries(fxq_simulator PRIVATE fxq_simulation fxq_warnings)
 
+add_executable(fxq_experiment apps/experiment/main.cpp)
+target_link_libraries(fxq_experiment PRIVATE fxq_research fxq_warnings)
+
 add_executable(fxq_replay apps/replay/main.cpp)
-target_link_libraries(fxq_replay PRIVATE fxq_experiment fxq_warnings)
+target_link_libraries(fxq_replay PRIVATE fxq_research fxq_warnings)
 
 add_executable(fxquorum apps/fxquorum/main.cpp)
-target_link_libraries(fxquorum PRIVATE fxq_api fxq_telemetry fxq_warnings)
+target_link_libraries(fxquorum PRIVATE fxq_telemetry fxq_warnings)
 
 if(FXQ_BUILD_TESTS)
     enable_testing()
@@ -112,10 +117,11 @@ if(FXQ_BUILD_TESTS)
         tests/unit/forward_test.cpp
         tests/unit/api_test.cpp
         tests/unit/telemetry_test.cpp
+        tests/unit/experiment_test.cpp
         tests/integration/server_test.cpp
         tests/integration/scenario_test.cpp
     )
     target_compile_definitions(fxq_tests PRIVATE FXQ_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    target_link_libraries(fxq_tests PRIVATE fxq_api fxq_telemetry fxq_experiment fxq_warnings GTest::gtest_main)
+    target_link_libraries(fxq_tests PRIVATE fxq_telemetry fxq_research fxq_warnings GTest::gtest_main)
     gtest_discover_tests(fxq_tests DISCOVERY_MODE PRE_TEST)
 endif()

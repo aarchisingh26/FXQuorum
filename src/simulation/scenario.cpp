@@ -258,4 +258,33 @@ Scenario load_scenario(const std::filesystem::path& path, const Config& config) 
     return parse_scenario(buf.str(), config);
 }
 
+Scenario rotate_sources(const Scenario& scenario, unsigned shift) {
+    Scenario out = scenario;
+    shift %= kSourceCount;
+    if (shift == 0) {
+        return out;
+    }
+    auto map = [&](SourceIndex s) {
+        return static_cast<SourceIndex>((s + shift) % kSourceCount);
+    };
+    out.name += "-rot" + std::to_string(shift);
+    for (auto& f : out.faults) {
+        for (auto& s : f.sources) {
+            s = map(s);
+        }
+        std::map<SourceIndex, double> offsets;
+        for (const auto& [s, bps] : f.offsets_bps) {
+            offsets[map(s)] = bps;
+        }
+        f.offsets_bps = std::move(offsets);
+    }
+    return out;
+}
+
+bool has_source_faults(const Scenario& scenario) {
+    return std::any_of(scenario.faults.begin(), scenario.faults.end(), [](const FaultSpec& f) {
+        return !f.sources.empty() || !f.offsets_bps.empty();
+    });
+}
+
 }

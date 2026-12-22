@@ -64,6 +64,8 @@ struct Scenario {
 };
 
 Scenario parse_scenario(std::string_view json_text, const Config& config);
+Scenario rotate_sources(const Scenario& scenario, unsigned shift);
+bool has_source_faults(const Scenario& scenario);
 Scenario load_scenario(const std::filesystem::path& path, const Config& config);
 
 }
